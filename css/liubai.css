@@ -3533,3 +3533,72 @@ html:not(.intro-active) .wm-num  { animation: wmAssembleD .82s cubic-bezier(.22,
 @media (max-width: 640px) {
   .footer-runtime { flex-wrap: wrap; gap: 4px; font-size: 10px; }
 }
+
+
+/* ==========================================================================
+   42. F · 大字排版冲击
+   ==========================================================================
+   原来标题最大 2.5rem(40px)。标题只有 4~11 个字，40px 撑不起版面 ——
+   满屏都是"中等大小"，所以没有起伏。
+
+   这里把对比拉到极限：
+     眉题（01 LINKS）  保持 11px 极小、字距极宽  ← 不动
+     标题              最大 5.2rem(83px)、字距压到 -.035em、行高压到 .94
+   小 vs 巨大 = 版面立刻有"重量"。
+
+   ★ 为什么标题能安全放大：站上只有两个标题（START:DASH!! 11 字 / 最近文章 4 字），
+     83px 下最宽的 11 字约 490px，容器约 1100px，不会溢出。 */
+.section-title {
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  line-height: .94;
+  letter-spacing: -.035em;
+  font-weight: 500;
+  margin-top: 6px;
+}
+/* 标题下方的细线改成通栏发丝线 —— 大字配长线才压得住 */
+.section-title::after {
+  width: 100%;
+  height: 1px;
+  margin-top: 18px;
+  background: var(--rule-2, rgba(120,110,96,.45));
+}
+/* 眉题反向收紧，跟大字形成对照 */
+.section-label { letter-spacing: .34em; opacity: .85; }
+.section-sub { margin-top: 14px; }
+
+/* 标题揭示改成"硬边切开"：secRise 的进度被量化成 3 档，
+   不再平滑推开，而是一格一格地跳出来 —— 快门感。 */
+@supports (animation-timeline: view()) {
+  .section-head > * { animation-timing-function: steps(3, end); }
+}
+
+/* ==========================================================================
+   43. B · 秒表里程表进位
+   ==========================================================================
+   原来秒位是"跳变"，改成纵向滚动进位。
+   每个数字是一个 1em 高的窗口，里面竖排 0..9 再补一个 0（共 11 格）：
+   补那个 0 是为了让 9→0 能"向前滚"，滚到第 11 格后无动画地弹回第 1 格
+   （两格内容相同，所以看不出跳）。
+
+   通道：.od / .od-strip 是新元素，translate 全空闲，无冲突。 */
+.od {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: -0.14em;
+}
+.od-strip {
+  display: block;
+  transition: translate .5s cubic-bezier(.22, .61, .36, 1);
+  will-change: translate;
+}
+.od-strip i {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  font-style: normal;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-strip { transition: none !important; }
+}

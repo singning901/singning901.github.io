@@ -566,23 +566,78 @@
 
 
 
-  /* ── 页脚「本站已安全运行」────────────────────────────────────────────
-     起点从元素的 data-since 读（EJS 从 _config.yml 注入），不写死在脚本里。
-     沿用旧版起点：旧站的 NewDate("2021-2-8") 用 setUTCFullYear +
-     setUTCHours(0,0,0,0)，所以是 2021-02-08T00:00:00Z。
+  /* ── 页脚「本站已安全运行」· 里程表版 ─────────────────────────────────
+     起点从 .footer-runtime 的 data-since 读（EJS 从 _config.yml 注入），
+     沿用旧版：旧站的 NewDate("2021-2-8") 是 2021-02-08T00:00:00Z。
 
-     ★ 性能：标签页切到后台时把定时器停掉 —— 没人看的秒表不该占着 CPU。
-       用 visibilitychange 控制，回来立即刷新一次再续上。 */
+     分位、秒位做成里程表 —— 数字纵向滚动进位，而不是整块跳变。
+     天数和小时变化太慢，保持普通文本（滚动它们反而怪）。
+
+     ★ 9→0 的处理：每个数字窗口里竖排 0..9 再补一个 0（共 11 格）。
+       9 进位时先滚到第 11 格（内容也是 0），滚完再关掉过渡弹回第 1 格 ——
+       两格内容相同，肉眼看不出。
+     ★ 从后台切回来时可能跳好几分钟：跨度 >3 就直接跳，不做动画，
+       否则会滚一大串，既慢又吵。
+     ★ 标签页隐藏时停表，回来立即刷新再续上。 */
   (function () {
+    var host = document.querySelector('.footer-runtime');
     var el = document.getElementById('site-uptime');
-    if (!el) return;
-    var host = el.closest('.footer-runtime');
-    var t0 = Date.parse((host && host.getAttribute('data-since')) || el.getAttribute('datetime') || '');
+    if (!host || !el) return;
+    var t0 = Date.parse(host.getAttribute('data-since') || el.getAttribute('datetime') || '');
     if (!t0 || isNaN(t0)) { el.textContent = '—'; return; }
 
-    var timer = 0;
-
     function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    /* 造一个里程表数字窗口：11 格（0..9 + 0） */
+    function cell() {
+      var od = document.createElement('span');
+      od.className = 'od';
+      var strip = document.createElement('span');
+      strip.className = 'od-strip';
+      for (var i = 0; i <= 10; i++) {
+        var d = document.createElement('i');
+        d.textContent = String(i % 10);
+        strip.appendChild(d);
+      }
+      od.appendChild(strip);
+      return { el: od, strip: strip, pos: 0, last: 0 };
+    }
+
+    function setCell(c, v) {
+      var d = (v - c.last + 10) % 10;
+      c.last = v;
+      if (!d) return;
+      if (d > 3) {                       /* 跨度太大：直接跳，不滚 */
+        c.pos = v;
+        c.strip.style.transition = 'none';
+        c.strip.style.translate = '0 ' + (-v) + 'em';
+        requestAnimationFrame(function () { c.strip.style.transition = ''; });
+        return;
+      }
+      c.pos += d;
+      c.strip.style.translate = '0 ' + (-c.pos) + 'em';
+      if (c.pos >= 10) {
+        setTimeout(function () {         /* 滚到第 11 格后无动画弹回 */
+          c.strip.style.transition = 'none';
+          c.pos -= 10;
+          c.strip.style.translate = '0 ' + (-c.pos) + 'em';
+          requestAnimationFrame(function () { c.strip.style.transition = ''; });
+        }, 520);
+      }
+    }
+
+    /* 结构：天数 天 HH : [分两位] : [秒两位] */
+    var dEl = document.createElement('span');
+    var sepT = document.createElement('b'); sepT.textContent = '天';
+    var hEl = document.createElement('span');
+    var sep1 = document.createElement('b'); sep1.textContent = ':';
+    var mT = cell(), mO = cell();
+    var sep2 = document.createElement('b'); sep2.textContent = ':';
+    var sT = cell(), sO = cell();
+    el.textContent = '';
+    [dEl, sepT, hEl, sep1, mT.el, mO.el, sep2, sT.el, sO.el].forEach(function (n) { el.appendChild(n); });
+
+    var timer = 0, prevMin = -1, prevSec = -1;
 
     function tick() {
       var diff = Date.now() - t0;
@@ -592,8 +647,20 @@
       var h = Math.floor((sec % 86400) / 3600);
       var m = Math.floor((sec % 3600) / 60);
       var s = sec % 60;
-      /* 用 <b> 包住分隔符，CSS 里把 b 染成朱砂 —— 全站唯一热色只点在这种地方 */
-      el.innerHTML = d + '<b>天</b>' + pad(h) + '<b>:</b>' + pad(m) + '<b>:</b>' + pad(s);
+
+      if (dEl.textContent !== String(d)) dEl.textContent = String(d);
+      if (hEl.textContent !== pad(h)) hEl.textContent = pad(h);
+
+      if (m !== prevMin) {
+        setCell(mT, Math.floor(m / 10));
+        setCell(mO, m % 10);
+        prevMin = m;
+      }
+      if (s !== prevSec) {
+        setCell(sT, Math.floor(s / 10));
+        setCell(sO, s % 10);
+        prevSec = s;
+      }
     }
 
     function start() { if (!timer) { tick(); timer = setInterval(tick, 1000); } }
