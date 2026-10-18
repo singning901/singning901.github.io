@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>N1000-26.25/600/600 · 1000 MW 超超临界汽轮机数字样机</title>
+  <meta name="description" content="N1000-26.25/600/600：1000 MW 超超临界四缸 41 级汽轮机交互式 3D 数字样机。模型作者 singning901。" />
+  <meta name="author" content="singning901" />
+  <style>
+    :root {
+      --bg: #070b0f;
+      --panel: #0d141a;
+      --panel-2: #101a22;
+      --line: rgba(160, 196, 214, 0.16);
+      --ink: #dbe7ef;
+      --muted: #8299ad;
+      --orange: #ff6a2a;
+      --amber: #ffbd5e;
+      --cyan: #8ff3e8;
+      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 500px at 78% 12%, rgba(255, 106, 42, 0.11), transparent 65%),
+        radial-gradient(900px 560px at 12% 78%, rgba(63, 156, 170, 0.10), transparent 68%),
+        linear-gradient(180deg, #070b0f, #05090d 70%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; padding: 26px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border: 1px solid rgba(255, 106, 42, 0.6);
+      background: linear-gradient(145deg, rgba(255, 106, 42, 0.18), rgba(255, 189, 94, 0.02));
+      color: var(--orange); font-family: var(--mono); font-size: 12px; letter-spacing: .1em;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+    .brand-name { font-size: 15px; font-weight: 650; letter-spacing: .12em; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: .16em; }
+    .header-meta { display: flex; gap: 18px; align-items: center; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: .12em; }
+    .header-meta b { color: var(--amber); font-weight: 500; }
+    main { padding: 54px 0 64px; }
+    .kicker {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--orange); font-family: var(--mono); font-size: 10px; letter-spacing: .22em;
+    }
+    .kicker::before { content: ""; width: 38px; height: 1px; background: var(--orange); opacity: .7; }
+    h1 {
+      margin: 22px 0 18px;
+      max-width: 900px;
+      font-size: clamp(38px, 6.4vw, 86px);
+      line-height: .96;
+      letter-spacing: -.035em;
+      font-weight: 680;
+    }
+    h1 span { color: var(--amber); }
+    .lede {
+      max-width: 720px; color: var(--muted); font-size: 14px; line-height: 1.9;
+    }
+    .model-standard {
+      max-width: 760px; margin: 10px 0 0;
+      color: #6f8799; font-family: var(--mono); font-size: 9px; line-height: 1.7; letter-spacing: .02em;
+    }
+    .hero {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, .78fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .shot {
+      position: relative; min-height: 360px;
+      border: 1px solid var(--line);
+      background: #081016;
+      overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+    }
+    .shot img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; display: block; opacity: .9; filter: saturate(.92) contrast(1.04); }
+    .shot::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 48%, rgba(5, 9, 13, .75));
+      pointer-events: none;
+    }
+    .shot-tag {
+      position: absolute; top: 16px; left: 16px; z-index: 2;
+      border: 1px solid rgba(255, 189, 94, .3); background: rgba(6, 11, 15, .72);
+      padding: 6px 9px; color: var(--amber); font-family: var(--mono); font-size: 8px; letter-spacing: .16em;
+      backdrop-filter: blur(8px);
+    }
+    .shot-caption {
+      position: absolute; left: 18px; bottom: 16px; z-index: 2;
+      font-family: var(--mono); font-size: 9px; color: rgba(219, 231, 239, .7); letter-spacing: .1em;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(17, 28, 36, .86), rgba(8, 14, 19, .92));
+      padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 13px; letter-spacing: .16em; font-weight: 600; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .spec { background: var(--panel); padding: 12px 11px; }
+    .spec span { display: block; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .12em; }
+    .spec strong { display: block; margin-top: 5px; font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--ink); }
+    .spec strong em { font-style: normal; color: var(--muted); font-size: 9px; margin-left: 3px; }
+    .cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 18px; padding: 14px 15px;
+      background: var(--orange); color: #160b05;
+      font-size: 13px; font-weight: 700; letter-spacing: .08em;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .cta:hover { transform: translateY(-2px); background: #ff7d43; }
+    .cta small { display: block; margin-top: 3px; font-family: var(--mono); font-size: 8px; font-weight: 500; letter-spacing: .12em; opacity: .68; }
+    .cta-arrow { font-family: var(--mono); font-size: 18px; }
+    .features {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px;
+    }
+    .feature { border: 1px solid var(--line); background: rgba(12, 20, 27, .66); padding: 15px 14px; }
+    .feature span { color: var(--orange); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; }
+    .feature h3 { margin: 8px 0 7px; font-size: 13px; font-weight: 600; }
+    .feature p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .footnote {
+      margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 18px;
+      color: #60788c; font-family: var(--mono); font-size: 8px; line-height: 1.6; letter-spacing: .06em;
+    }
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 28px, 680px); }
+      header { padding-top: 18px; }
+      .header-meta { display: none; }
+      main { padding-top: 38px; }
+      .hero { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr 1fr; }
+      .shot, .shot img { min-height: 250px; }
+      .footnote { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">N1000</div>
+        <div>
+          <div class="brand-name">N1000-26.25/600/600 / DIGITAL MOCK-UP</div>
+          <div class="brand-sub">1000 MW USC · FOUR-CYLINDER · 41 STAGES · MODEL SINGNING901</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span>REV <b>2026.10</b></span>
+        <span>RENDER <b>PBR / ACES</b></span>
+        <span>STATUS <b>LIVE</b></span>
+      </div>
+    </header>
+
+    <main>
+      <div class="kicker">1000 MW ULTRA-SUPERCRITICAL STEAM TURBINE</div>
+      <h1>把一整台<br /><span>1000 MW 汽轮机</span><br />放进浏览器。</h1>
+      <p class="lede">
+        四缸、41 级、双低压缸对置。可拆解、可旋转、可看轴向力平衡，
+        也能沿流程查看压力、温度、焓、熵与速度。不是视频，是可操作的 3D 数字样机。
+      </p>
+      <p class="model-standard">型号 N1000-26.25/600/600：N 凝汽式 · 1000 MW · 26.25 MPa / 600 °C / 600 °C；参数系列参照 GB/T 754。模型作者 singning901。</p>
+
+      <section class="hero">
+        <div class="shot">
+          <div class="shot-tag">ASSEMBLED · 0% EXPLODE · SINGNING901</div>
+          <img src="./assets/n1000-26.25-600-600-hero.png" alt="N1000-26.25/600/600 1000 MW 超超临界四缸汽轮机装配态" />
+          <div class="shot-caption">N1000-26.25/600/600 · 38.5 m · 41 STAGES · 2,429,560 TRIANGLES</div>
+        </div>
+
+        <aside class="panel">
+          <div>
+            <h2>机组参数 / SPECIFICATION</h2>
+            <div class="specs">
+              <div class="spec"><span>OUTPUT</span><strong>1000<em>MW</em></strong></div>
+              <div class="spec"><span>MAIN STEAM</span><strong>26.25<em>MPa</em></strong></div>
+              <div class="spec"><span>MAIN / REHEAT</span><strong>600<em>°C</em></strong></div>
+              <div class="spec"><span>SPEED</span><strong>3000<em>r/min</em></strong></div>
+              <div class="spec"><span>STAGES</span><strong>41<em>8+12+10+11</em></strong></div>
+              <div class="spec"><span>CONDENSER</span><strong>4.9<em>kPa</em></strong></div>
+            </div>
+          </div>
+          <a class="cta" href="./n1000-26.25-600-600/">
+            <div>进入 3D 数字样机<small>N1000-26.25/600/600 · OPEN MODEL</small></div>
+            <div class="cta-arrow">→</div>
+          </a>
+        </aside>
+      </section>
+
+      <section class="features">
+        <div class="feature">
+          <span>01 / ASSEMBLY</span>
+          <h3>整机拆解</h3>
+          <p>0–100% 分解、单部件显隐、自动拆解演示，按真实四缸结构组织。</p>
+        </div>
+        <div class="feature">
+          <span>02 / THERMAL</span>
+          <h3>热力参数场</h3>
+          <p>逐级 P/T/h/s/c，缸内体渲染、扫描环与颜色参考条，沿流程自动扫掠。</p>
+        </div>
+        <div class="feature">
+          <span>03 / STEAM PATH</span>
+          <h3>汽流与管流</h3>
+          <p>HP/IP/LP 流线、联通管连续性计算、速度着色与方向箭头。</p>
+        </div>
+        <div class="feature">
+          <span>04 / SCALE</span>
+          <h3>尺度与细节</h3>
+          <p>1.8 m 人体比例参考、迷宫汽封、端墙、法兰与接管座。</p>
+        </div>
+      </section>
+
+      <div class="footnote">
+        <span>WEBGL · THREE.JS · IAPWS-IF97 1D MEANLINE · GB/T 754 PARAMETER SERIES</span>
+        <span>展示与教学用数字样机，不是制造级 CAD，也不是 3D CFD 网格解。MODEL BY SINGNING901。</span>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
