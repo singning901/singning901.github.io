@@ -42,18 +42,18 @@
     }
     add('相机', model || text(photo.camera), 'camera');
     add('镜头', text(e.lens) || text(photo.lens), 'lens');
-    if (positive(e.focalLength)) add('焦距', `${decimal(e.focalLength)} mm`);
-    if (positive(e.aperture)) add('光圈', `f/${decimal(e.aperture)}`);
-    add('快门', shutter(e.exposureTime));
-    if (positive(e.iso)) add('感光度', `ISO ${decimal(e.iso, 0)}`);
+    if (positive(e.focalLength)) add('焦距', `${decimal(e.focalLength)} mm`, 'focal');
+    if (positive(e.aperture)) add('光圈', `f/${decimal(e.aperture)}`, 'aperture');
+    add('快门', shutter(e.exposureTime), 'shutter');
+    if (positive(e.iso)) add('ISO', decimal(e.iso, 0), 'iso');
     if (!compact) {
-      add('拍摄时间', text(e.captured) || text(photo.captured));
-      if (positive(e.width) && positive(e.height)) add('原图尺寸', `${Math.round(e.width)} × ${Math.round(e.height)} px`);
-      else add('导出尺寸', text(photo.exported));
+      add('拍摄时间', text(e.captured) || text(photo.captured), 'captured');
+      if (positive(e.width) && positive(e.height)) add('原图尺寸', `${Math.round(e.width)} × ${Math.round(e.height)} px`, 'size');
+      else add('导出尺寸', text(photo.exported), 'size');
       const location = gps(photo);
       if (location) {
-        result.push({ label: 'GPS', value: location.label, href: location.href });
-        add('海拔', location.altitude);
+        result.push({ label: 'GPS', value: location.label, href: location.href, key: 'gps' });
+        add('海拔', location.altitude, 'altitude');
       }
     }
     return result;

@@ -3,13 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>镜头里的 2026 · Singning901</title>
-  <meta name="description" content="Singning901 的 2026 摄影年鉴，按拍摄日期整理的私人影像手记。">
+  <title>摄影年鉴 · Singning901</title>
+  <meta name="description" content="Singning901 的年度摄影年鉴，按拍摄日期整理的私人影像手记。">
   <link rel="icon" href="../img/favicon.ico">
   <script>
     // 沿用留白的四时段与手动偏好，首屏绘制前应用。
     (() => {
+      document.documentElement.classList.add('has-js');
       const root = document.documentElement;
+      try {
+        root.dataset.ybTone = localStorage.getItem('liubai-yearbook-tone') === 'light' ? 'light' : 'dark';
+      } catch {
+        root.dataset.ybTone = 'dark';
+      }
       const preview = new URLSearchParams(location.search).get('daypart');
       function syncDaypart() {
         const hour = new Date().getHours();
@@ -28,90 +34,82 @@
     })();
   </script>
   <link rel="stylesheet" href="../css/liubai.css?v=a9f35fb4">
-  <link rel="stylesheet" href="assets/css/yearbook.css?v=7802c9d2">
-  <link rel="stylesheet" href="assets/css/yearbook-metadata.css?v=a81eadec">
-  <link rel="stylesheet" href="assets/css/yearbook-lab.css?v=7a886607">
+  <link rel="stylesheet" href="assets/css/yearbook.css?v=ab0b0c5e">
+  <link rel="stylesheet" href="assets/css/yearbook-metadata.css?v=d0753358">
+  <link rel="stylesheet" href="assets/css/yearbook-lab.css?v=b7ab78b0">
   <script src="assets/js/yearbook-data.js?v=40b81beb" defer></script>
-  <script src="assets/js/yearbook-metadata.js?v=bc347d21" defer></script>
-  <script src="assets/js/yearbook.js?v=097a6529" defer></script>
-  <script src="assets/js/yearbook-lab.js?v=ad2ddbc0" defer></script>
+  <script src="assets/js/yearbook-metadata.js?v=ede87caf" defer></script>
+  <script src="assets/js/yearbook.js?v=879d56c9" defer></script>
+  <script src="assets/js/yearbook-lab.js?v=68ee13c6" defer></script>
 </head>
 <body class="yb" id="top">
+  <div class="yb-ambient" aria-hidden="true"></div>
   <a class="skip-link" href="#timeline">跳到影像时间轴</a>
   <header class="yb-head">
     <div class="yb-wrap yb-head__inner">
       <a class="yb-brand" href="../" aria-label="Singning901 · 返回博客首页">
-        <span class="yb-brand__en">Singning901</span><span class="yb-brand__cn">摄影年鉴</span>
+        <span class="yb-brand__en">Singning901</span><span class="yb-brand__dot" aria-hidden="true">·</span><span class="yb-brand__cn" id="brand-subtitle">摄影年鉴</span>
       </a>
       <div class="yb-head__tools">
         <nav class="yb-nav" aria-label="年鉴导航">
           <a href="#prologue">卷首</a>
           <a href="#colophon">关于</a>
         </nav>
-        <button class="yb-motion" id="motion-toggle" type="button" aria-pressed="false" hidden><span class="yb-motion__glyph" aria-hidden="true"></span><span>动态效果</span><span class="yb-motion__state" aria-hidden="true">关</span></button>
+        <button class="yb-motion" id="motion-toggle" type="button" aria-pressed="false" hidden><span class="yb-motion__glyph" aria-hidden="true"></span><span class="yb-motion__label">动态效果</span><span class="yb-motion__state" aria-hidden="true">关</span></button>
+        <button class="yb-tone" id="tone-toggle" type="button" aria-pressed="false" hidden><span class="yb-tone__glyph" aria-hidden="true"></span><span class="yb-tone__label">亮暗</span><span class="yb-tone__state" aria-hidden="true">暗</span></button>
       </div>
     </div>
     <span class="yb-read-progress" aria-hidden="true"></span>
   </header>
 
   <main>
-    <section class="yb-wrap yb-hero" aria-labelledby="yearbook-title">
-      <div class="yb-hero__spread">
-        <div class="yb-hero__mast">
-          <p class="yb-kicker" data-yb-en lang="en">MY 2026 THROUGH THE LENS</p>
-          <h1 id="yearbook-title" data-yb-title><span class="yb-title-text">镜头里的</span> <span class="yb-title-year">2026</span></h1>
-          <p class="yb-hero__intro">照片与拍摄手记，按快门落下的日子编排。</p>
-          <a class="yb-action" href="#timeline">翻阅时间轴 <span aria-hidden="true">↓</span></a>
+    <section class="yb-hero" aria-labelledby="yearbook-title">
+      <figure class="yb-cover">
+        <div class="yb-cover__media" id="cover-media" data-empty="封面加载中">
+          <div class="yb-cover__art" aria-hidden="true"><span id="cover-art-year"></span></div>
         </div>
-
-        <figure class="yb-cover">
-          <div class="yb-cover__media" id="cover-media" data-empty="待选封面">
-            <div class="yb-cover__art" aria-hidden="true">
-              <span class="yb-lab-label yb-lab-label--top">OPTICAL ASSEMBLY<br>影像 · 观察 · 记录</span>
-              <div class="yb-lab-scene">
-                <div class="yb-lab-float">
-                  <div class="yb-lab-plane"></div>
-                  <div class="yb-lab-ring yb-lab-ring--base"></div>
-                  <div class="yb-lab-ring yb-lab-ring--measure"></div>
-                  <div class="yb-lab-ring yb-lab-ring--glass"></div>
-                  <div class="yb-lab-ring yb-lab-ring--aperture"></div>
-                  <div class="yb-lab-ring yb-lab-ring--front"></div>
-                  <div class="yb-lab-plane yb-lab-plane--orbit"></div>
-                  <div class="yb-lab-axis"></div>
-                </div>
-              </div>
-              <span class="yb-lab-label yb-lab-label--bottom">光学结构示意<br>封面影像待选</span>
-            </div>
-            <span class="yb-lab-scan" aria-hidden="true"></span>
+        <div class="yb-cover__mast">
+          <p class="yb-kicker" data-yb-en lang="en"></p>
+          <h1 id="yearbook-title"><span class="yb-title-text">摄影年鉴</span></h1>
+          <p class="yb-hero__intro">照片与拍摄手记，按快门落下的日子编排。</p>
+          <a class="yb-action" href="#timeline">翻阅年鉴 <span aria-hidden="true">↓</span></a>
+        </div>
+        <figcaption class="yb-cover__bar">
+          <div class="yb-cover__caption">
+            <span class="yb-cover__name"><span class="yb-index-label">封面</span><span id="cover-title">年度封面</span></span>
+            <span class="yb-cover__meta"><span id="cover-detail" class="yb-cover__detail"></span><span id="cover-gps" class="yb-cover__gps" hidden></span></span>
           </div>
-          <figcaption class="yb-cover__caption">
-            <span><span class="yb-index-label">封面</span><span id="cover-title">年度封面待选</span></span>
-            <span id="cover-detail" class="yb-meta">COVER / 2026</span>
-          </figcaption>
-        </figure>
-      </div>
+          <dl id="cover-gear" class="yb-cover__gear" aria-label="封面拍摄参数" hidden></dl>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="yb-wrap yb-prologue" id="prologue" aria-labelledby="prologue-title">
-      <div class="yb-prologue__lead">
-        <h2 id="prologue-title">卷首</h2>
+      <header class="yb-section-head">
+        <div class="yb-section-head__main">
+          <p class="yb-kicker" lang="en">PROLOGUE</p>
+          <h2 id="prologue-title">卷首</h2>
+        </div>
         <p class="yb-prologue__range yb-meta"><time id="prologue-start" datetime="2026-01">2026.01</time><span aria-hidden="true"></span><time id="prologue-end" datetime="2026-12">2026.12</time></p>
-      </div>
+      </header>
       <div class="yb-prologue__body">
-        <p>这本年鉴按拍摄日期编排。每一章收录同一天或同一段行程中的照片；地点、器材和当时的手记，有记录就一并附上。</p>
+        <p class="yb-prologue__lede">这本年鉴按拍摄日期编排。每一章收录同一天或同一段行程中的照片；地点、器材和当时的手记，有记录就一并附上。</p>
         <dl class="yb-stats" aria-label="收录统计">
-          <div><dt>章</dt><dd id="chapter-count">0</dd></div>
-          <div><dt>帧影像</dt><dd id="photo-count">0</dd></div>
-          <div><dt>本手记</dt><dd>1</dd></div>
+          <div><dt>段时刻</dt><dd id="chapter-count">0</dd></div>
+          <div><dt>帧画面</dt><dd id="photo-count">0</dd></div>
+          <div><dt>篇手记</dt><dd id="story-count">0</dd></div>
         </dl>
       </div>
     </section>
 
     <section class="yb-wrap yb-timeline" id="timeline" aria-labelledby="timeline-title" tabindex="-1">
-      <div class="yb-timeline__head">
-        <h2 id="timeline-title">影像时间轴</h2>
-        <p class="yb-meta" id="timeline-range">2026.01 / 2026.12</p>
-      </div>
+      <header class="yb-section-head yb-timeline__head">
+        <div class="yb-section-head__main">
+          <p class="yb-kicker" lang="en">CHRONICLE</p>
+          <h2 id="timeline-title">影像时间轴</h2>
+        </div>
+        <p class="yb-timeline__note" id="timeline-range"></p>
+      </header>
       <div id="chapters">
         <div class="yb-empty-chapter">
           <p class="yb-empty-chapter__title">时间轴还没有照片</p>
@@ -126,13 +124,21 @@
     </section>
   </main>
 
-  <footer class="yb-wrap yb-colophon" id="colophon">
-    <div>
-      <h2>关于年鉴</h2>
-      <p>Singning901 的年度摄影手记。</p>
-    </div>
-    <div class="yb-colophon__links">
-      <a href="#top">回到封面 <span aria-hidden="true">↑</span></a>
+  <footer class="yb-colophon" id="colophon">
+    <div class="yb-wrap yb-colophon__inner">
+      <div class="yb-colophon__mast">
+        <p class="yb-kicker" lang="en">COLOPHON</p>
+        <h2>关于年鉴</h2>
+        <p class="yb-colophon__tagline" data-yb-en lang="en"></p>
+      </div>
+      <div class="yb-colophon__story">
+        <p>Singning901 的年度摄影手记。</p>
+        <a href="#top">回到封面 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="yb-colophon__bottom">
+        <span>PHOTOGRAPHY ANNUAL</span>
+        <span id="colophon-copy">© Singning901</span>
+      </div>
     </div>
   </footer>
 
