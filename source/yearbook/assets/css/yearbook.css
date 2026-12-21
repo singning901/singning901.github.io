@@ -212,6 +212,7 @@ html:has(.yb-lightbox[open]) { overflow: hidden; }
 .yb-photo__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .yb-photo figcaption { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 1px 9px; padding-block-start: .55em; font-size: .9rem; overflow-wrap: anywhere; }
 .yb-photo figcaption span:not(.yb-photo__number) { grid-column: 2; color: var(--ink-2); font-size: .8rem; }
+.yb-photo figcaption strong { color: var(--ink); font-size: 1.2rem; font-weight: 650; line-height: 1.4; }
 .yb-placeholder { display: grid; place-items: center; color: var(--ink-2); }
 .yb-placeholder[data-empty]::after { content: attr(data-empty) / ''; padding: 4px 8px; background: var(--paper-2); text-align: center; font-size: .82rem; }
 .yb-colophon { border-block-start: 1px solid var(--rule-2); display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px 28px; padding-block: 24px 44px; }
