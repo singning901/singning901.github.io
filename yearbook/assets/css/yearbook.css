@@ -273,7 +273,7 @@ html:has(.yb-lightbox[open]) { overflow: hidden; }
   margin-top: clamp(30px, 4.2vw, 52px);
 }
 .yb-prologue__copy { min-width: 0; }
-.yb-prologue__lede { max-width: 33em; color: var(--ink-2); font: 400 clamp(1.18rem, 1.7vw, 1.55rem)/1.95 var(--font-serif); letter-spacing: .02em; text-wrap: pretty; }
+.yb-prologue__lede { max-width: 33em; color: var(--ink); font: 400 clamp(1.18rem, 1.7vw, 1.55rem)/1.95 var(--font-serif); letter-spacing: .02em; text-indent: 2em; text-wrap: pretty; }
 .yb-prologue__lede + .yb-prologue__lede { margin-top: 1.1em; }
 .yb-stats {
   display: flex; flex-wrap: wrap; align-items: flex-end;
@@ -410,7 +410,7 @@ html[data-yb-tone="light"]:has(.yb) .yb-colophon {
 .yb-colophon__mast .yb-kicker::before { content: ''; display: block; width: 26px; height: 1px; background: currentColor; }
 .yb-colophon h2 { margin-bottom: 14px; color: var(--ink); font: 600 clamp(2.1rem, 3.2vw, 3.2rem)/1.12 var(--font-serif); letter-spacing: .04em; }
 .yb-colophon__tagline { color: var(--yb-brass); font: 500 .74rem/1.75 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
-.yb-colophon__story p { max-width: 24em; color: var(--ink-2); font: 400 1rem/1.95 var(--font-serif); letter-spacing: .03em; }
+.yb-colophon__story p { max-width: 26em; color: var(--ink); font: 400 clamp(1.16rem, 1.45vw, 1.42rem)/1.95 var(--font-serif); letter-spacing: .03em; text-indent: 2em; text-wrap: pretty; }
 .yb-colophon__story p + p { margin-top: .9em; }
 .yb-colophon__story a { display: inline-flex; align-items: center; gap: 1em; min-height: 44px; margin-top: 16px; color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--yb-brass) 65%, transparent); text-decoration: none; font: 500 .74rem/1 var(--font-sans); letter-spacing: .18em; transition: color 200ms var(--ease), gap 200ms var(--ease); }
 .yb-colophon__story a:hover { color: var(--yb-brass); gap: 1.3em; }
