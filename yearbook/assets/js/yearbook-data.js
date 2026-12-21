@@ -666,7 +666,7 @@ window.YEARBOOK = {
           "src": "/img/yearbook-393e88f1-8c5e-415f-81bb-b897d45a2beb.webp",
           "title": "压下来的云",
           "alt": "灰白色的厚重云团铺满校园上空，下面是红白相间的教学楼和浓绿的树冠。",
-          "location": "山西能源学院",
+          "location": "",
           "note": "云团一层叠着一层，压得人想快点躲进楼里。",
           "exif": {
             "make": "Xiaomi",
@@ -1209,7 +1209,7 @@ window.YEARBOOK = {
           "src": "/img/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp",
           "title": "路口的晚霞",
           "alt": "傍晚的城市路口，紫红与金色的晚霞铺满天空，红绿灯和车道上的车灯已经亮起，路边有骑行的人和经过的汽车。",
-          "location": "晋中 · 新建北路",
+          "location": "",
           "note": "天边的云被夕阳烧成了金红色，路口的灯刚刚亮起。",
           "exif": {
             "make": "Xiaomi",
