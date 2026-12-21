@@ -105,6 +105,46 @@
     transition:opacity .3s,transform .3s;pointer-events:none;z-index:99}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast.bad{background:var(--red)}
+  /* 年鉴编辑器沿用面板的纸色、红色强调与细线。 */
+  #p-yearbook{accent-color:var(--red)}
+  #p-yearbook .hint,#p-yearbook label{color:var(--ink-2)}
+  #p-yearbook .yb-body{background:var(--card);border:1px solid var(--rule);margin:0 0 16px;padding:20px}
+  #p-yearbook .yb-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #p-yearbook .yb-control{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;font:inherit;line-height:1.35;border:1px solid var(--rule-2);color:var(--ink);background:var(--card);text-decoration:none;cursor:pointer}
+  #p-yearbook .yb-control:hover:not(:disabled){background:var(--paper-2)}
+  #p-yearbook .yb-primary{background:var(--red);border-color:var(--red);color:white;font-weight:600}
+  #p-yearbook .yb-primary:hover:not(:disabled){background:#a62d24}
+  #p-yearbook .yb-control:disabled{opacity:.6;cursor:not-allowed}
+  #p-yearbook :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  #p-yearbook .yb-message{margin:10px 0 0;color:var(--ink-2);overflow-wrap:anywhere}
+  #p-yearbook .yb-message[data-error]{color:#a2251e}
+  #p-yearbook .yb-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 16px}
+  #p-yearbook .yb-full{grid-column:1/-1}
+  #p-yearbook .yb-field{min-width:0}
+  #p-yearbook input[type=number]{width:100%;min-height:44px;padding:10px 12px;font:14px/1.5 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:0}
+  #p-yearbook textarea{min-height:96px;font-family:var(--sans)}
+  #p-yearbook .yb-media{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px}
+  #p-yearbook .yb-media input[type=text]{min-height:44px;width:auto;flex:1 1 140px;min-width:0}
+  #p-yearbook details{min-width:0}
+  #p-yearbook .yb-detail>summary{cursor:pointer;min-height:44px;padding:11px 0;color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+  #p-yearbook .yb-detail[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:12px}
+  #p-yearbook .yb-photos{margin:18px 0;border-block:1px solid var(--rule);padding:12px 0}
+  #p-yearbook .yb-photo{background:var(--paper);border:1px solid var(--rule);padding:0 12px 12px;margin:10px 0}
+  #p-yearbook .yb-photo:not([open]){padding-bottom:0}
+  #p-yearbook .yb-item-actions{margin-top:16px}
+  #p-yearbook .yb-exif{margin-top:20px;padding-top:12px;border-top:1px solid var(--rule)}
+  #p-yearbook .yb-exif legend{font-weight:650;font-size:13px;padding:0 8px 0 0}
+  #p-yearbook .yb-gps-consent{display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.6;letter-spacing:0;font:13px/1.6 var(--sans);cursor:pointer}
+  #p-yearbook .yb-gps-consent input{width:20px;height:20px;flex:none}
+  #p-yearbook .yb-exif .hint{line-height:1.8;margin-bottom:0}
+  #p-yearbook fieldset{border:0;padding:0;margin:0;min-width:0}
+  header nav{flex-wrap:wrap}
+  @media(max-width:660px){
+    header{align-items:flex-start;flex-direction:column;gap:8px;padding:12px 16px}
+    header nav{margin-left:0;gap:2px}
+    header nav button{min-height:36px;padding-inline:9px}
+    #p-yearbook .yb-body{padding:14px}
+  }
 </style>
 </head>
 <body>
@@ -115,6 +155,7 @@
     <button data-t="images">图片</button>
     <button data-t="settings">首页设置</button>
     <button data-t="cards">卡片</button>
+    <button data-t="yearbook">年鉴</button>
     <button data-t="publish">构建发布</button>
   </nav>
 </header>
@@ -221,6 +262,38 @@
     <input type="file" id="card-file" accept="image/*,video/mp4,video/webm" hidden>
   </section>
 
+  <!-- ── 年鉴 ─────────────────────────────────────────────── -->
+  <section class="pane" id="p-yearbook">
+    <div class="yb-body">
+      <h2>摄影年鉴</h2>
+      <p class="hint">编辑会写入 source/yearbook/assets/js/yearbook-data.js，并同步更新数据缓存戳。未知字段会原样保留。先保存，再打开本地预览检查效果，不会发布。</p>
+      <div class="yb-actions">
+        <button class="yb-control yb-primary" type="button" id="yb-save">保存年鉴</button>
+        <button class="yb-control" type="button" id="yb-reload">重新载入</button>
+        <button class="yb-control" type="button" id="yb-preview">打开年鉴预览</button>
+        <span class="pill" id="yb-revision">未载入</span>
+      </div>
+      <p class="yb-message" id="yb-message" role="status" aria-live="polite"></p>
+    </div>
+    <form class="yb-body" id="yb-form" autocomplete="off">
+      <h2>卷首资料</h2>
+      <div class="yb-fields">
+        <div class="yb-field"><label for="yb-cn">中文标题</label><input id="yb-cn" type="text" required maxlength="120"></div>
+        <div class="yb-field"><label for="yb-en">英文标题</label><input id="yb-en" type="text" maxlength="160"></div>
+        <div class="yb-field"><label for="yb-year">年份</label><input id="yb-year" type="number" min="1000" max="9999" step="1" required></div>
+        <div class="yb-field"><label for="yb-subtitle">副标题</label><input id="yb-subtitle" type="text" maxlength="120"></div>
+      </div>
+      <fieldset class="yb-photos">
+        <legend>封面图片</legend>
+        <div id="yb-cover"></div>
+      </fieldset>
+    </form>
+    <div class="yb-body">
+      <div class="yb-actions"><div><h2>影像章节</h2><p class="hint">按日期排序显示。可以保留自定义字段，照片文件可先上传到图片库再复制路径。</p></div><button class="yb-control" type="button" id="yb-add-chapter">＋ 添加章节</button></div>
+      <div id="yb-chapters"></div>
+    </div>
+  </section>
+
   <!-- ── 构建发布 ──────────────────────────────────────────── -->
   <section class="pane" id="p-publish">
     <div class="box">
@@ -263,6 +336,7 @@
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="/ui/yearbook-editor.js"></script>
 <script>
 const $  = (s) => document.querySelector(s);
 const api = async (url, opt) => {
@@ -288,6 +362,7 @@ document.querySelectorAll('nav button').forEach((b) => {
     document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
     document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
     if (b.dataset.t === 'cards') loadCards();
+    if (b.dataset.t === 'yearbook') initYearbook();
   };
 });
 

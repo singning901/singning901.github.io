@@ -80,7 +80,10 @@
     <div class="intro-core">
       <% if (it.greeting) { %><div class="intro-greet" id="intro-greet"></div><% } %>
 
-      <div class="intro-seal" aria-hidden="true"><span>九</span></div>
+      <%# 这里原来有个朱砂「九」印章，已按本人要求去掉。
+          方形标识（S / ingning / 901）就在下面的 .intro-wordmark 里 ——
+          那个标识本来就是用来替换这个「九」的，一起留就是重复。
+          对应的 .intro-seal 样式（sealIn / sealBreath）现已无元素命中，无害。 %>
 
       <% if (display) { %>
       <div class="intro-display" aria-hidden="true">

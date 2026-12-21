@@ -32,6 +32,17 @@
 
     <div class="footer-base">
       <span>© <%= theme.footer.since || 2021 %>–<%= new Date().getFullYear() %> <%= config.author || config.title %></span>
+
+      <%# 本站已安全运行：沿用旧版起点（旧站写死 NewDate("2021-2-8")，UTC 零点）。
+          起点走 data-since 传给 JS，日期不写死在脚本里，改 _config.yml 即可。
+          <time> 带上 datetime 让机器也能读；JS 每秒只改文本节点。 %>
+      <% if (theme.footer.runtime_since) { %>
+        <span class="footer-runtime" data-since="<%= theme.footer.runtime_since %>">
+          <span class="footer-runtime-label">本站已安全运行</span>
+          <time class="footer-runtime-value" id="site-uptime" datetime="<%= theme.footer.runtime_since %>">—</time>
+        </span>
+      <% } %>
+
       <!-- 旧版网站的完整副本，存放在 source/legacy/ -->
       <a class="footer-legacy" href="<%- url_for('/legacy/') %>">
         <span aria-hidden="true">←</span> 回到旧版网站

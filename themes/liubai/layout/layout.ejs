@@ -7,6 +7,9 @@
   <% if (is_home() && theme.intro && theme.intro.enable) { %><%- partial('_partial/intro') %><% } %>
   <a class="skip-link" href="#main">跳到正文</a>
 
+  <%# 阅读进度条：纯滚动驱动（animation-timeline），不占主线程 %>
+  <div class="read-progress" aria-hidden="true"><i></i></div>
+
   <%- partial('_partial/nav') %>
 
   <% if (is_post() || is_page()) { %>

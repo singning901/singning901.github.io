@@ -31,6 +31,11 @@ i18n_dir: :lang
 skip_render:
   # 旧版网站整站副本，原样复制不渲染（见 source/legacy/）
   - legacy/**
+  # NK-1000 数字样机入口：两份单文件 HTML 自带 <head> 和样式，
+  # 必须原样复制，不能被主题 layout 包一层（否则 head 会被替换、3D 页直接坏掉）
+  - n1000/**
+  # 摄影年鉴使用自己的 HTML 和资源，原样复制。
+  - yearbook/**
 
 # Writing
 new_post_name: :title.md

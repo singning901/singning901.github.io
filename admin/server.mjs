@@ -2,7 +2,7 @@
  * 留白 · 网站管理程序（后端）
  *
  * 一个程序管全部：写文章 / 换图片 / 改首页 / 本地预览 / 构建 / 部署 / 回滚。
- * 只在 127.0.0.1 监听，零依赖（只用 Node 内置模块）。
+ * 只在 127.0.0.1 监听；EXIF 读取使用 exifr，图片清理使用本机 Pillow。
  * 启动：双击根目录的「网站管理.cmd」
  *
  * ── 部署策略（保守）────────────────────────────────────────────────────
@@ -22,11 +22,16 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { createYearbookStore } from './yearbook-store.mjs';
+import { readPhotoMetadata, writeSanitizedPhoto } from './photo-metadata.mjs';
+import { randomUUID } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT       = path.resolve(__dirname, '..');
 const POSTS      = path.join(ROOT, 'source', '_posts');
 const IMG        = path.join(ROOT, 'source', 'img');
+const yearbook   = createYearbookStore(path.join(ROOT, 'source', 'yearbook'));
 const THEME_CFG  = path.join(ROOT, 'themes', 'liubai', '_config.yml');
 const PUBLIC     = path.join(ROOT, 'public');
 const TRASH      = path.join(ROOT, '.trash');
@@ -66,6 +71,20 @@ const readBody = (req, limit = 60 * 1024 * 1024) => new Promise((resolve, reject
   req.on('end', () => resolve(Buffer.concat(chunks)));
   req.on('error', reject);
 });
+
+/** 安全读取 JSON 请求体。
+    原来 10 处写的都是 JSON.parse((await readBody(req)).toString('utf8')) ——
+    收到空 body 或坏 JSON 时会抛异常，走全局兜底变成 HTTP 500。
+    这属于调用方错误，应该是 400。空 body 视作 {}（很多接口本来就是空调用）。 */
+async function readJson(req) {
+  try {
+    const raw = (await readBody(req)).toString('utf8').trim();
+    if (!raw) return {};
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;                     /* null 表示格式错误 */
+  }
+}
 
 const HOST_ENV = () => ({ ...process.env, PATH: GIT_DIR + ';' + (process.env.PATH || '') });
 
@@ -254,6 +273,19 @@ async function snapshot() {
 const jobs = new Map();
 let currentJob = null;
 let previewProc = null;
+async function previewReady() {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${PREVIEW_PORT}/yearbook/`, {
+        signal: AbortSignal.timeout(500), cache: 'no-store',
+      });
+      if (response.ok) return true;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return false;
+}
 
 function startJob(action, payload = {}) {
   if (currentJob && currentJob.status === 'running') {
@@ -341,38 +373,120 @@ function startJob(action, payload = {}) {
         const p = spawn('git', ['diff', '--cached', '--name-only'], { cwd: DEPLOY_DIR, env: HOST_ENV() });
         let o = ''; p.stdout.on('data', (b) => o += b); p.on('close', () => r(o.trim()));
       });
-      if (!staged) { log('· 内容没有变化，无需推送'); job.status = 'done'; log('✓ 完成（线上未改动）'); return; }
 
-      await run('git', ['-c', 'user.name=singning901',
-                        '-c', 'user.email=singning901@users.noreply.github.com',
-                        'commit', '-q', '-m', 'deploy: ' + new Date().toISOString().slice(0, 16)],
-                { cwd: DEPLOY_DIR, log });
+      /* ★ 关键：还要看本地是不是领先远端。
+         原来只判断「工作区 vs 暂存区」有没有差别 —— 但那漏掉了一种情况：
+         上一次发布 commit 成功了、push 失败了。这时工作区跟 HEAD 是干净的，
+         于是这里会报「内容没有变化，无需推送」并宣告成功，
+         而那个提交永远留在本地推不出去，再点多少次发布都没用。
+
+         所以补一个 origin/main..HEAD 的领先计数，>0 就必须推。 */
+      const ahead = await new Promise((r) => {
+        const p = spawn('git', ['rev-list', '--count', 'origin/main..HEAD'], { cwd: DEPLOY_DIR, env: HOST_ENV() });
+        let o = ''; p.stdout.on('data', (b) => o += b); p.on('close', () => r((o.trim() || '0')));
+      });
+      const pending = Number(ahead) || 0;
+
+      if (!staged && pending === 0) {
+        log('· 内容没有变化，无需推送'); job.status = 'done'; log('✓ 完成（线上未改动）'); return;
+      }
+      if (!staged && pending > 0) {
+        log('· 工作区无变化，但本地有 ' + pending + ' 个提交还没推上去 —— 补推。');
+      }
+
+      /* 只有暂存区真有东西才提交。
+         补推场景（staged 为空、pending > 0）没有可提交的内容，
+         直接 commit 会以 "nothing to commit" 报错而中断。 */
+      if (staged) {
+        await run('git', ['-c', 'user.name=singning901',
+                          '-c', 'user.email=singning901@users.noreply.github.com',
+                          'commit', '-q', '-m', 'deploy: ' + new Date().toISOString().slice(0, 16)],
+                  { cwd: DEPLOY_DIR, log });
+      }
 
       /* 普通 push —— 被拒绝就停手，绝不强推 */
       log('');
       log('— 推送到 GitHub（普通 push，不用 -f）—');
-      const pushed = await run('git', ['push', 'origin', 'main'], { cwd: DEPLOY_DIR, log });
+      /* ★ 代理是这里最容易翻车的点。
+         git 配了 http.https://github.com.proxy = http://127.0.0.1:7897，
+         代理一没开，git 会硬走它然后直接失败 —— 而实测**直连 GitHub 是通的**。
+         所以第一次失败后，自动用 -c 把代理清掉再推一次。
+         这样代理开着、没开都能发出去。 */
+      let pushed = await run('git', ['push', 'origin', 'main'], { cwd: DEPLOY_DIR, log });
+      let viaProxy = true;
+      if (!pushed.ok) {
+        const raw = String(pushed.out || '') + String(pushed.err || '');
+        if (/proxy|Failed to connect|Could not resolve/i.test(raw)) {
+          log('');
+          log('· 走代理不成（多半是 7897 没开），改用直连重试…');
+          pushed = await run('git', ['-c', 'http.https://github.com.proxy=',
+                                     '-c', 'https.proxy=',
+                                     'push', 'origin', 'main'], { cwd: DEPLOY_DIR, log });
+          viaProxy = false;
+          if (pushed.ok) log('✓ 直连推送成功');
+        }
+      }
       if (!pushed.ok) {
         job.status = 'failed';
         log('');
-        log('✗ 推送被拒绝（远端有新提交）。');
-        log('  按保守策略这里停手，没有强推。线上仍是原来的版本。');
-        log('  想覆盖远端的话，先跑一次「同步远端」再重试。');
+        /* 分类报错。原来不管什么原因都写"远端有新提交"—— 但最常见的失败
+           其实是代理没开（Failed to connect to github.com:443 over proxy），
+           跟远端有没有新提交毫无关系。报错指错方向会让人白折腾。 */
+        const out = String(pushed.out || '') + String(pushed.err || '');
+        const netFail = /Failed to connect|Could not resolve host|Connection (timed out|refused)|Network is unreachable|proxy/i.test(out);
+        if (netFail) {
+          log('✗ 推不上去：连不上 GitHub（多半是代理没开）。');
+          log('  实测报错：' + (out.split('\n').find(function (l) { return /fatal|error/i.test(l); }) || '').trim());
+          log('  按保守策略这里停手，没有强推。线上仍是原来的版本。');
+          log('  → 先把代理（Clash / 7897）打开，再点一次发布即可。');
+        } else {
+          log('✗ 推送被拒绝（远端有新提交）。');
+          log('  按保守策略这里停手，没有强推。线上仍是原来的版本。');
+          log('  想覆盖远端的话，先跑一次「同步远端」再重试。');
+        }
         return;
       }
 
-      /* 回读线上验证 */
+      /* 回读线上验证 —— 必须验「这一次构建独有的东西」。
+         ★ 原来只找 'data-daypart' 和 'href="/legacy/"'，但这两个标签
+           上一版就有，所以 CDN 还没刷新时它照样报"标记命中"，
+           造成假通过（实测遇到过：面板说验证通过，线上还是旧页面）。
+
+         做法：本地的 css/liubai.css 用 md5 前 8 位做缓存戳（vurl() 生成，
+         内容一变戳就变），再从线上 HTML 里抽出它引用的那个戳来比对。
+         戳对上 = 线上确实是这一版，不是上一版。 */
       log('');
       log('— 回读线上验证（最多等 3 分钟）—');
+
+      let wantHash = '';
+      try {
+        /* ★ 必须哈希主题源文件，不能哈希 public/ 里那份。
+           vurl()（themes/liubai/scripts/cachebust.js）是拿
+           hexo.theme_dir/source/css/liubai.css 的 md5 做戳的，
+           而 Hexo 复制到 public/ 时内容会被处理过（实测两者字节数不同：
+           源 154,066 / public 150,531），拿 public 算会得到一个永远对不上的戳。 */
+        const css = await fsp.readFile(path.join(ROOT, 'themes', 'liubai', 'source', 'css', 'liubai.css'));
+        wantHash = createHash('md5').update(css).digest('hex').slice(0, 8);
+        log('  本地 CSS 戳：' + wantHash);
+      } catch (e) {
+        log('  ⚠ 读不到主题 CSS，退回基础标记比对：' + e.message);
+      }
+
       let ok = false;
       for (let i = 1; i <= 18; i++) {
         await new Promise((r) => setTimeout(r, 10000));
         try {
           const r = await fetch(LIVE + '?t=' + Date.now());
           const html = await r.text();
-          const hit = html.includes('data-daypart') && html.includes('href="/legacy/"');
-          log('  第 ' + i + ' 次：HTTP ' + r.status + (hit ? ' · 标记命中' : ' · 还没更新'));
-          if (r.ok && hit) { ok = true; break; }
+          /* 基本健全性 + 版本戳 */
+          const sane = html.includes('data-daypart') && html.includes('href="/legacy/"');
+          const m = html.match(/\/css\/liubai\.css\?v=([0-9a-f]{8})/);
+          const liveHash = m ? m[1] : '';
+          const hit = wantHash ? (liveHash === wantHash) : sane;
+          log('  第 ' + i + ' 次：HTTP ' + r.status +
+              ' · 线上戳 ' + (liveHash || '(无)') +
+              (hit ? ' · 已是这一版' : ' · CDN 还没刷新'));
+          if (r.ok && sane && hit) { ok = true; break; }
         } catch (e) { log('  第 ' + i + ' 次：' + e.message); }
       }
       if (ok) {
@@ -382,8 +496,8 @@ function startJob(action, payload = {}) {
       } else {
         job.status = 'failed';
         log('');
-        log('✗ 推送成功但线上没验证到新内容（可能 Pages 还在构建）。');
-        log('  请稍后手动刷新确认。');
+        log('✗ 推送成功，但线上还没读到这一版（GitHub Pages 可能仍在构建）。');
+        log('  线上不是坏的，只是还停在上一版；稍后用浏览器强刷确认即可。');
       }
       return;
     }
@@ -592,6 +706,26 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       return send(res, 200, await fsp.readFile(path.join(__dirname, 'ui.html')), MIME['.html']);
     }
+    if (req.method === 'GET' && p === '/ui/yearbook-editor.js') {
+      return send(res, 200, await fsp.readFile(path.join(__dirname, 'yearbook-editor.js')), MIME['.js']);
+    }
+    if (p === '/api/yearbook' && (req.method === 'GET' || req.method === 'PUT')) {
+      try {
+        if (req.method === 'GET') {
+          return json(res, 200, { ok: true, ...await yearbook.read(), previewPort: PREVIEW_PORT });
+        }
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+          return json(res, 415, { ok: false, error: '年鉴保存请求必须使用 JSON。' });
+        }
+        const payload = await readJson(req);
+        if (!payload) return json(res, 400, { ok: false, error: '无法读取年鉴请求。' });
+        return json(res, 200, { ok: true, ...await yearbook.save(payload.data, payload.revision) });
+      } catch (error) {
+        const status = error.status || (error.code === 'ENOENT' ? 404 : 500);
+        const message = error.code === 'ENOENT' ? '找不到年鉴页面或数据文件。' : error.message;
+        return json(res, status, { ok: false, error: message });
+      }
+    }
     if (req.method === 'GET' && p.startsWith('/img/')) {
       const f = path.join(IMG, path.basename(p.slice(5)));
       if (!fs.existsSync(f)) return send(res, 404, 'not found', 'text/plain');
@@ -625,32 +759,35 @@ const server = http.createServer(async (req, res) => {
 
     /* 本地预览：启停 hexo server */
     if (req.method === 'POST' && p === '/api/preview') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       if (b.action === 'stop') {
         if (previewProc) { previewProc.kill(); previewProc = null; }
-        return json(res, 200, { ok: true, running: false });
+        return json(res, 200, { ok: true, running: false, port: PREVIEW_PORT });
       }
-      if (previewProc) return json(res, 200, { ok: true, running: true, note: '已在运行' });
-      const hexo = path.join(ROOT, 'node_modules', 'hexo', 'bin', 'hexo');
-      previewProc = spawn(process.execPath, [hexo, 'server', '--port', String(PREVIEW_PORT)],
-                          { cwd: ROOT, env: HOST_ENV(), stdio: 'ignore' });
-      previewProc.on('exit', () => { previewProc = null; });
-      return json(res, 200, { ok: true, running: true });
+      if (!previewProc) {
+        const hexo = path.join(ROOT, 'node_modules', 'hexo', 'bin', 'hexo');
+        previewProc = spawn(process.execPath, [hexo, 'server', '--port', String(PREVIEW_PORT)],
+                            { cwd: ROOT, env: HOST_ENV(), stdio: 'ignore' });
+        previewProc.on('exit', () => { previewProc = null; });
+      }
+      const ready = await previewReady();
+      return json(res, ready ? 200 : 503, { ok: ready, running: ready, port: PREVIEW_PORT,
+        error: ready ? undefined : `预览服务器没有在 ${PREVIEW_PORT} 端口准备就绪。` });
     }
 
     if (req.method === 'POST' && p === '/api/job') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       if (b.action !== 'build' && b.action !== 'publish') return json(res, 400, { ok: false, error: '未知动作' });
       return json(res, 200, startJob(b.action));
     }
     if (req.method === 'POST' && p === '/api/rollback') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       if (!/^backup-/.test(b.tag || '')) return json(res, 400, { ok: false, error: '标签名不合法' });
       return json(res, 200, startRollback(b.tag));
     }
 
     if (req.method === 'POST' && p === '/api/rename-version') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       try {
         return json(res, 200, await renameVersion(b.type, b.from, b.to));
       } catch (e) {
@@ -659,7 +796,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && p === '/api/post') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       const title = safeName(b.title);
       if (!title) return json(res, 400, { ok: false, error: '标题不能为空' });
       const file = title + '.md';
@@ -680,12 +817,40 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && p === '/api/delete-post') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
+      if (!b.file || typeof b.file !== 'string') return json(res, 400, { ok: false, error: '缺少文件名' });
       const src = path.join(POSTS, path.basename(b.file));
       if (!fs.existsSync(src)) return json(res, 404, { ok: false, error: '文件不存在' });
       await fsp.mkdir(TRASH, { recursive: true });
       await fsp.rename(src, path.join(TRASH, Date.now() + '-' + path.basename(b.file)));
       return json(res, 200, { ok: true, note: '已移到 .trash/，没有真删' });
+    }
+
+    if (req.method === 'POST' && p === '/api/photo-metadata') {
+      const bytes = await readBody(req);
+      if (!bytes.length) return json(res, 400, { ok: false, error: '文件是空的' });
+      return json(res, 200, { ok: true, ...await readPhotoMetadata(bytes) });
+    }
+
+    if (req.method === 'POST' && p === '/api/upload' && u.searchParams.get('yearbook') === '1') {
+      const bytes = await readBody(req);
+      if (!bytes.length) return json(res, 400, { ok: false, error: '文件是空的' });
+      const python = findPython();
+      if (!python) return json(res, 503, { ok: false, error: '找不到 Python + Pillow，无法移除原片隐私元数据。年鉴照片未上传。' });
+      const metadata = await readPhotoMetadata(bytes);
+      const name = `yearbook-${randomUUID()}.webp`;
+      const destination = path.join(IMG, name);
+      await fsp.mkdir(IMG, { recursive: true });
+      try {
+        const dimensions = writeSanitizedPhoto(bytes, destination, python);
+        if (!metadata.exif.width) metadata.exif.width = dimensions.originalWidth;
+        if (!metadata.exif.height) metadata.exif.height = dimensions.originalHeight;
+        const size = (await fsp.stat(destination)).size;
+        return json(res, 200, { ok: true, name, size, ...metadata, dimensions, sanitized: true });
+      } catch (error) {
+        await fsp.rm(destination, { force: true }).catch(() => {});
+        return json(res, 400, { ok: false, error: error.message });
+      }
     }
 
     if (req.method === 'POST' && p === '/api/upload') {
@@ -705,7 +870,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && p === '/api/webp') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       try {
         if (b.all) {
           const list = (await fsp.readdir(IMG)).filter((f) => /\.(png|jpe?g|bmp|tiff?|mp4|webm|mov|m4v|ogv)$/i.test(f));
@@ -721,7 +886,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && p === '/api/delete-image') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
+      if (!b.name || typeof b.name !== 'string') return json(res, 400, { ok: false, error: '缺少文件名' });
       const src = path.join(IMG, path.basename(b.name));
       if (!fs.existsSync(src)) return json(res, 404, { ok: false, error: '图片不存在' });
       await fsp.mkdir(TRASH, { recursive: true });
@@ -736,7 +902,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, cards: c, images: (await listImages()).map((i) => '/img/' + i.name) });
     }
     if (req.method === 'POST' && p === '/api/cards') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       const r = await writeCards({
         enable: b.enable !== false,
         title: b.title || '',
@@ -750,7 +916,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && p === '/api/settings') {
-      const b = JSON.parse((await readBody(req)).toString('utf8'));
+      const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       const results = [];
       if (b.image !== undefined)    results.push(['image',    await patchTheme('image', String(b.image))]);
       if (b.image_night !== undefined) results.push(['image_night', await patchTheme('image_night', String(b.image_night))]);

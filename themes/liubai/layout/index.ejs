@@ -39,6 +39,34 @@
       两个带边框的方块很丑，且「向下」没有实际作用。 %>
 </section>
 
+<!-- ── N1000 专用入口 ────────────────────────────────────────────────
+     独立的数字样机入口：一个整条的深色媒体带，跟上面留白的首屏拉开对比，
+     让人一眼看出这是"另一个世界"，而不是又一张链接卡。
+     整块是一个 <a>，点哪儿都进 /n1000/。 -->
+<section class="section project-entry">
+  <%# 区块标题：复用站点统一的 .section-head 结构 ——
+      这样刻度尺(ticksIn)、steps(3) 硬切揭示(secRise)、通栏发丝线(ruleDraw)
+      全都自动生效，不用另写一套动画。 %>
+  <header class="section-head">
+    <div class="section-label"><b class="sec-num">00</b>LAB</div>
+    <h2 class="section-title">一些小玩意</h2>
+    <p class="section-sub">自己动手做的东西，点进去玩。</p>
+  </header>
+
+  <a class="proj" href="<%- url_for('/n1000/') %>">
+    <div class="proj-media" aria-hidden="true">
+      <img src="<%- url_for('/n1000/assets/n1000-26.25-600-600-hero.png') %>" alt="" loading="lazy" />
+    </div>
+    <div class="proj-body">
+      <span class="proj-label">PROJECT &middot; 数字样机</span>
+      <h2 class="proj-title">N1000</h2>
+      <p class="proj-desc">N1000-26.25/600/600 &mdash; 凝汽式 1000 MW 超超临界，四缸 41 级，双低压缸对置。可拆解、可旋转、可看热力场。</p>
+      <span class="proj-cta">进入样机 <i>&#8594;</i></span>
+    </div>
+  </a>
+</section>
+
+
 <!-- ── 链接卡片（主题配置里的 cards.items 驱动）─────────── -->
 <% if (cards.enable && cards.items && cards.items.length) { %>
 <section class="section">
@@ -50,7 +78,11 @@
 
   <div class="cards">
     <% cards.items.forEach(function (c, i) { %>
-      <a class="card reveal" style="--i:<%= i %>" href="<%- c.url %>" target="_blank" rel="noopener">
+      <%# 这里原来还有 reveal 类，已去掉：卡片的入场交给滚动驱动的 cardRise
+          （合成器线程，更省）。留着 reveal 的话，.js .reveal 的
+          transform: translateY(22px) 优先级高过 .card，会一直占住 transform，
+          3D 倾斜永远不生效；它那条 transition: transform .8s 也会把倾斜拖糊。 %>
+      <a class="card" style="--i:<%= i %>" href="<%- c.url %>" target="_blank" rel="noopener">
         <div class="card-media">
           <% if (c.img && /\.(mp4|webm|ogv|mov|m4v)$/i.test(c.img)) { %>
             <%# 视频配图：原来一律用 <img>，mp4/webm 根本显示不出来。
