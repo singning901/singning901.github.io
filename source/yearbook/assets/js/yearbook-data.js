@@ -97,6 +97,62 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-01-16 16:01:03",
           "exported": "5568×3712"
+        },
+        {
+          "id": "p30",
+          "src": "/img/yearbook-fd0f4aed-55d1-42c7-8549-22bee2784361.webp",
+          "title": "树干上的啄木鸟",
+          "alt": "一只大斑啄木鸟攀在粗壮的树干上，黑白羽毛和红色尾下覆羽清晰可见。",
+          "location": "",
+          "note": "红冠在褐色的树皮前闪了一下。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-01-16 17:03:49",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.002,
+            "iso": 800,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-01-16 17:03:49",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p29",
+          "src": "/img/yearbook-b51912f0-4831-466a-83a5-e34050872a3a.webp",
+          "title": "暖光里的啄木鸟",
+          "alt": "一只大斑啄木鸟攀在树干上，夕阳把树皮和羽毛都镀成金色。",
+          "location": "",
+          "note": "它贴着树干向上爬，爪子抓住粗糙的树皮。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-01-16 17:15:58",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.005,
+            "iso": 800,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-01-16 17:15:58",
+          "exported": "2508×1672"
         }
       ],
       "archiveNote": ""
@@ -278,6 +334,90 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-03-28 18:44:03",
           "exported": "3086×2056"
+        },
+        {
+          "id": "p31",
+          "src": "/img/yearbook-1dd90a31-76dd-4a65-8d3f-cd209d94b10d.webp",
+          "title": "月面",
+          "alt": "黑色背景上的满月，月海与环形山清晰可见，右下角带有 singning901 水印。",
+          "location": "",
+          "note": "",
+          "exif": {
+            "width": 2196,
+            "height": 1463
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "exported": "2196×1463"
+        }
+      ]
+    },
+    {
+      "id": "waterbirds",
+      "date": "04.05",
+      "archiveNote": "",
+      "kicker": "春 · 水边",
+      "title": "水边的来客",
+      "story": [
+        "四月的傍晚，水边有鸟飞过，也有鸟安静地浮在水面。"
+      ],
+      "photos": [
+        {
+          "id": "p28",
+          "src": "/img/yearbook-8eaa907e-1f15-427c-a5d9-451be480034d.webp",
+          "title": "绿头鸭",
+          "alt": "一只绿头鸭浮在波光粼粼的水面上，绿色的头部很醒目。",
+          "location": "",
+          "note": "它只是慢慢游着，水面替它铺好了背景。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-04-05 17:24:51",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.0008,
+            "iso": 400,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-04-05 17:24:51",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p27",
+          "src": "/img/yearbook-16bb515c-68b8-4b70-b0b4-d94434bb1702.webp",
+          "title": "苍鹭掠过",
+          "alt": "一只苍鹭展翅飞过红顶房屋上空，灰色羽毛在蓝天下清晰可见。",
+          "location": "",
+          "note": "翅膀张开，从屋顶上方慢慢滑过。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-04-05 17:33:22",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.0008,
+            "iso": 400,
+            "width": 1929,
+            "height": 1286,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-04-05 17:33:22",
+          "exported": "1929×1286"
         }
       ]
     },
@@ -321,6 +461,86 @@ window.YEARBOOK = {
         }
       ],
       "archiveNote": ""
+    },
+    {
+      "id": "contrails",
+      "date": "06.04",
+      "archiveNote": "",
+      "kicker": "夏 · 天际",
+      "title": "天空的航迹",
+      "story": [
+        "傍晚的天空里，几道航迹在蓝底上交叉。"
+      ],
+      "photos": [
+        {
+          "id": "p22",
+          "src": "/img/yearbook-bdbf05c5-bc87-4f3f-a58d-87cf0cd02f81.webp",
+          "title": "交错",
+          "alt": "傍晚的蓝天里，数道白色飞机尾迹交叉划过，像随手画下的线。",
+          "location": "",
+          "note": "抬头的时候，它们已经飞远了。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-06-04 19:45:28",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.001,
+            "iso": 800,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-06-04 19:45:28",
+          "exported": "2508×1672"
+        }
+      ]
+    },
+    {
+      "id": "lideyuan",
+      "date": "06.09",
+      "archiveNote": "",
+      "kicker": "夏 · 校园",
+      "title": "立德苑的余晖",
+      "story": [
+        "傍晚路过立德苑，夕阳把墙面和树梢都照成了暖色。"
+      ],
+      "photos": [
+        {
+          "id": "p26",
+          "src": "/img/yearbook-6fdac8c0-afa3-43a0-b48a-46ba57e2d270.webp",
+          "title": "立德苑的余晖",
+          "alt": "夕阳照在立德苑的红字和灰色建筑上，楼前的树叶泛着金光。",
+          "location": "",
+          "note": "红字、灰墙、绿树，都被傍晚的光揉在一起。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+            "captured": "2026-06-09 19:44:42",
+            "focalLength": 29,
+            "aperture": 4.8,
+            "exposureTime": 0.004,
+            "iso": 400,
+            "width": 1672,
+            "height": 2508,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+          "captured": "2026-06-09 19:44:42",
+          "exported": "1672×2508"
+        }
+      ]
     },
     {
       "id": "cloud-break",
@@ -483,6 +703,90 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-08-19 16:14:58",
           "exported": "5352×3568"
+        },
+        {
+          "id": "p25",
+          "src": "/img/yearbook-cf2d742b-675d-453d-8872-2885a9246ec5.webp",
+          "title": "海航蓝",
+          "alt": "一架海南航空的宽体客机低空进近，红色尾翼和白色机身十分显眼。",
+          "location": "",
+          "note": "宽大的机身贴着地面掠过，落地前却显得很轻。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-08-19 13:25:26",
+            "focalLength": 65,
+            "aperture": 18,
+            "exposureTime": 0.004,
+            "iso": 200,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-08-19 13:25:26",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p23",
+          "src": "/img/yearbook-4c627028-8e1a-44a7-a394-4b900c404fa3.webp",
+          "title": "从高原飞来",
+          "alt": "一架西藏航空的客机低空进近，红蓝尾翼在灰白天空下很醒目。",
+          "location": "",
+          "note": "高原的航司，落在午后的机坪上。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-08-19 13:29:34",
+            "focalLength": 150,
+            "aperture": 18,
+            "exposureTime": 0.004,
+            "iso": 200,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-08-19 13:29:34",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p24",
+          "src": "/img/yearbook-bcb29aa3-7fc0-4ca2-a644-7b7ea62ecc54.webp",
+          "title": "山航起飞",
+          "alt": "一架山东航空的客机正抬头离地，蓝白尾翼在跑道上很醒目。",
+          "location": "",
+          "note": "拉起机头，航线从这里开始。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-08-19 14:53:26",
+            "focalLength": 175,
+            "aperture": 5.6,
+            "exposureTime": 0.001,
+            "iso": 200,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-08-19 14:53:26",
+          "exported": "2508×1672"
         }
       ]
     },
@@ -526,6 +830,74 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-11-06 16:03:47",
           "exported": "3649×5473"
+        },
+        {
+          "id": "p21",
+          "src": "/img/yearbook-818ce442-1cb0-4b74-9792-bb862a06d714.webp",
+          "title": "蓝天下的银杏",
+          "alt": "金黄的银杏叶与枝干铺满蓝色天空，叶片在阳光下透着光。",
+          "location": "",
+          "note": "仰头看，银杏把天空分成两种颜色。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-11-06 16:07:19",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.004,
+            "iso": 100,
+            "width": 1672,
+            "height": 2508,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-11-06 16:07:19",
+          "exported": "1672×2508"
+        }
+      ]
+    },
+    {
+      "id": "street-rider",
+      "date": "11.06",
+      "archiveNote": "",
+      "kicker": "深秋 · 街头",
+      "title": "暮色骑士",
+      "story": [
+        "傍晚的街头，一辆摩托从光里经过。"
+      ],
+      "photos": [
+        {
+          "id": "p20",
+          "src": "/img/yearbook-bf7f9648-d91f-47fc-a352-4fb2056c0e7f.webp",
+          "title": "追光",
+          "alt": "一名骑着蓝色运动摩托车的骑手从街边驶过，车身被夕光照亮。",
+          "location": "",
+          "note": "蓝色的车身从树影和光里穿过。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-11-06 17:21:19",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.0125,
+            "iso": 640,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-11-06 17:21:19",
+          "exported": "2508×1672"
         }
       ]
     },
@@ -613,6 +985,34 @@ window.YEARBOOK = {
           "exported": "5316×3544"
         },
         {
+          "id": "p19",
+          "src": "/img/yearbook-5b01f30a-5b3e-4b56-a145-db71e7866447.webp",
+          "title": "双机滑行",
+          "alt": "两架俄罗斯勇士飞行表演队的战机在机坪上滑行，蓝白红涂装在阳光下很醒目。",
+          "location": "",
+          "note": "双机一前一后滑过，尾翼上的红星很亮。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-12-02 11:25:19",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.002,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-12-02 11:25:19",
+          "exported": "2508×1672"
+        },
+        {
           "id": "p01",
           "src": "/img/yearbook-8c861c77-e0fb-4030-bbf6-8a5bf4528117.webp",
           "title": "编队离地",
@@ -639,6 +1039,34 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-12-02 11:25:41",
           "exported": "4754×3170"
+        },
+        {
+          "id": "p18",
+          "src": "/img/yearbook-486f8efe-2190-41c4-99b9-9460c596a69b.webp",
+          "title": "勇士升空",
+          "alt": "一架俄罗斯勇士飞行表演队的蓝白红涂装战机刚刚离地，机身下的起落架还清晰可见。",
+          "location": "",
+          "note": "抬头、离地，起落架还没有收起。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-12-02 11:26:01",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.002,
+            "iso": 100,
+            "width": 2507,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-12-02 11:26:01",
+          "exported": "2507×1672"
         },
         {
           "id": "p04",
