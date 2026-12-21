@@ -90,6 +90,32 @@
     time.textContent = `${year}.${month}`;
   }
 
+  function copyParagraphs(value) {
+    if (Array.isArray(value)) return value.map((line) => text(line)).filter(Boolean);
+    if (typeof value === 'string') return value.split(/\r?\n\s*\r?\n/).map((line) => line.trim()).filter(Boolean);
+    return null;
+  }
+  function renderPrologueCopy(value) {
+    const paragraphs = copyParagraphs(value);
+    const copy = document.querySelector('.yb-prologue__copy');
+    if (paragraphs === null || !copy) return;
+    copy.replaceChildren(...paragraphs.map((line) => create('p', 'yb-prologue__lede', line)));
+  }
+  function renderColophonCopy(value) {
+    const paragraphs = copyParagraphs(value);
+    const story = document.querySelector('.yb-colophon__story');
+    if (paragraphs === null || !story) return;
+    story.querySelectorAll(':scope > p').forEach((paragraph) => paragraph.remove());
+    const link = story.querySelector(':scope > a');
+    for (const line of paragraphs) {
+      const paragraph = create('p', '', line);
+      if (link) story.insertBefore(paragraph, link);
+      else story.append(paragraph);
+    }
+  }
+  renderPrologueCopy(meta.prologue);
+  renderColophonCopy(meta.colophon);
+
   const metadata = window.YearbookMetadata;
   const ambient = document.querySelector('.yb-ambient');
 
