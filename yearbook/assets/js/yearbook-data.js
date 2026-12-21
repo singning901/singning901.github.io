@@ -637,6 +637,47 @@ window.YEARBOOK = {
       "archiveNote": ""
     },
     {
+      "id": "june-clouds",
+      "date": "06.03",
+      "archiveNote": "",
+      "kicker": "初夏 · 云",
+      "title": "六月的乌云",
+      "accent": "#7c8794",
+      "story": [
+        "六月的一个下午，乌云从头顶压下来，校园像是被罩进了一口灰白色的锅盖里。"
+      ],
+      "photos": [
+        {
+          "id": "p42",
+          "src": "/img/yearbook-393e88f1-8c5e-415f-81bb-b897d45a2beb.webp",
+          "title": "压下来的云",
+          "alt": "灰白色的厚重云团铺满校园上空，下面是红白相间的教学楼和浓绿的树冠。",
+          "location": "山西能源学院",
+          "note": "云团一层叠着一层，压得人想快点躲进楼里。",
+          "exif": {
+            "make": "Xiaomi",
+            "model": "Redmi K70 Ultra",
+            "lens": "Redmi K70 Ultra 主摄 · 等效焦距 23mm",
+            "captured": "2026-06-03 14:18:53",
+            "focalLength": 5.84,
+            "aperture": 1.6,
+            "exposureTime": 0.002136752136752137,
+            "iso": 80,
+            "width": 3072,
+            "height": 4096,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "Xiaomi Redmi K70 Ultra",
+          "lens": "Redmi K70 Ultra 主摄 · 等效焦距 23mm",
+          "captured": "2026-06-03 14:18:53",
+          "exported": "1773×2364",
+          "specs": [],
+          "thumb": ""
+        }
+      ]
+    },
+    {
       "id": "contrails",
       "date": "06.04",
       "archiveNote": "",
@@ -1135,6 +1176,47 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-11-06 17:21:19",
           "exported": "2508×1672"
+        }
+      ]
+    },
+    {
+      "id": "evening-glow",
+      "date": "11.08",
+      "archiveNote": "",
+      "kicker": "深秋 · 晚霞",
+      "title": "十一月的晚霞",
+      "accent": "#8e5b72",
+      "story": [
+        "十一月的一个傍晚，晚霞从云层后面烧起来，把路口和天边都染成了紫红色。"
+      ],
+      "photos": [
+        {
+          "id": "p41",
+          "src": "/img/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp",
+          "title": "路口的晚霞",
+          "alt": "傍晚的城市路口，紫红与金色的晚霞铺满天空，红绿灯和车道上的车灯已经亮起，路边有骑行的人和经过的汽车。",
+          "location": "晋中 · 新建北路",
+          "note": "天边的云被夕阳烧成了金红色，路口的灯刚刚亮起。",
+          "exif": {
+            "make": "Xiaomi",
+            "model": "Redmi K70 Ultra",
+            "lens": "Redmi K70 Ultra 主摄 · 等效焦距 46mm",
+            "captured": "2026-11-08 17:18:51",
+            "focalLength": 5.84,
+            "aperture": 1.6,
+            "exposureTime": 0.004694835680751174,
+            "iso": 80,
+            "width": 4096,
+            "height": 3072,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "Xiaomi Redmi K70 Ultra",
+          "lens": "Redmi K70 Ultra 主摄 · 等效焦距 46mm",
+          "captured": "2026-11-08 17:18:51",
+          "exported": "2364×1773",
+          "specs": [],
+          "thumb": ""
         }
       ]
     },
