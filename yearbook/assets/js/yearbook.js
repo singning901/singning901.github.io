@@ -10,33 +10,88 @@
     return element;
   }
 
+  const root = document.documentElement;
+  const toneToggle = byId('tone-toggle');
+  const toneKey = 'liubai-yearbook-tone';
+  function storedTone() {
+    try { return localStorage.getItem(toneKey) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  }
+  let tone = storedTone();
+  function syncTone() {
+    root.dataset.ybTone = tone;
+    if (!toneToggle) return;
+    const light = tone === 'light';
+    toneToggle.hidden = false;
+    toneToggle.setAttribute('aria-pressed', String(light));
+    const state = toneToggle.querySelector('.yb-tone__state');
+    if (state) state.textContent = light ? '亮' : '暗';
+    toneToggle.title = light ? '当前亮色背景，点击切换到暗色' : '当前暗色背景，点击切换到亮色';
+    toneToggle.setAttribute('aria-label', light ? '背景亮暗：亮，点击切换到暗色' : '背景亮暗：暗，点击切换到亮色');
+  }
+  toneToggle?.addEventListener('click', () => {
+    tone = tone === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem(toneKey, tone); } catch {}
+    syncTone();
+  });
+  addEventListener('storage', (event) => {
+    if (event.key !== toneKey && event.key !== null) return;
+    tone = storedTone();
+    syncTone();
+  });
+  syncTone();
+
   const archive = window.YEARBOOK;
   const output = byId('chapters');
   if (!archive || !Array.isArray(archive.chapters)) {
-    document.querySelector('.yb-empty-chapter__title').textContent = '暂时无法加载时间轴';
-    byId('timeline-state').textContent = '请刷新后再试。';
+    const emptyTitle = document.querySelector('.yb-empty-chapter__title');
+    if (emptyTitle) emptyTitle.textContent = '暂时无法加载时间轴';
+    const emptyState = byId('timeline-state');
+    if (emptyState) emptyState.textContent = '请刷新后再试。';
     return;
   }
 
   const meta = archive.meta || {};
   const year = Number.isInteger(meta.year) && meta.year >= 1000 && meta.year <= 9999 ? meta.year : 2026;
+  const suffix = String(year);
   const displayTitle = text(meta.cn);
   const title = byId('yearbook-title');
-  const suffix = String(year);
-  if (displayTitle && title.textContent !== displayTitle) {
+  if (displayTitle) {
     const name = displayTitle.endsWith(suffix) ? displayTitle.slice(0, -suffix.length).trim() : '';
     if (name) title.replaceChildren(create('span', 'yb-title-text', name), ' ', create('span', 'yb-title-year', suffix));
-    else title.textContent = displayTitle;
+    else title.replaceChildren(create('span', 'yb-title-text', displayTitle));
+  } else {
+    title.replaceChildren(create('span', 'yb-title-text', '摄影年鉴'), ' ', create('span', 'yb-title-year', suffix));
   }
-  if (displayTitle) document.title = `${displayTitle} · Singning901`;
-  if (text(meta.en)) document.querySelector('[data-yb-en]').textContent = meta.en;
-  if (text(meta.subtitle)) document.querySelector('.yb-brand__cn').textContent = meta.subtitle;
-  byId('timeline-range').textContent = `${year}.01 / ${year}.12`;
+  document.title = `${displayTitle || `摄影年鉴 ${suffix}`} · Singning901`;
+
+  // Everything below is a direct projection of the editable archive data.
+  // Empty optional fields remove their element instead of falling back to an old value.
+  const englishTitle = text(meta.en);
+  document.querySelectorAll('[data-yb-en]').forEach((element) => {
+    element.textContent = englishTitle;
+    element.hidden = !englishTitle;
+  });
+
+  const subtitle = text(meta.subtitle);
+  const brandSubtitle = byId('brand-subtitle');
+  const brandDot = document.querySelector('.yb-brand__dot');
+  if (brandSubtitle) {
+    brandSubtitle.textContent = subtitle;
+    brandSubtitle.hidden = !subtitle;
+  }
+  if (brandDot) brandDot.hidden = !subtitle;
+
+  const artYear = byId('cover-art-year');
+  if (artYear) artYear.textContent = suffix;
   for (const [id, month] of [['prologue-start', '01'], ['prologue-end', '12']]) {
     const time = byId(id);
+    if (!time) continue;
     time.dateTime = `${year}-${month}`;
     time.textContent = `${year}.${month}`;
   }
+
+  const metadata = window.YearbookMetadata;
+  const ambient = document.querySelector('.yb-ambient');
 
   function dateKey(value) {
     const match = /^(?:(\d{4})[-.])?(\d{1,2})[.-](\d{1,2})$/.exec(text(value));
@@ -63,39 +118,92 @@
       ...chapter,
       anchor: sectionId(chapter, index),
       dateKey: dateKey(chapter.date),
+      storyLines: (Array.isArray(chapter.story) ? chapter.story : []).map(text).filter(Boolean),
       photos: Array.isArray(chapter.photos) ? chapter.photos.filter((photo) => photo && typeof photo === 'object') : []
     }))
     .sort((a, b) => (a.dateKey || '\uffff').localeCompare(b.dateKey || '\uffff'));
 
+  const photoTotal = chapters.reduce((total, chapter) => total + chapter.photos.filter((photo) => text(photo.src)).length, 0);
+  const storyTotal = chapters.filter((chapter) => chapter.storyLines.length > 0).length;
   byId('chapter-count').textContent = chapters.length;
-  byId('photo-count').textContent = chapters.reduce((total, chapter) => total + chapter.photos.filter((photo) => text(photo.src)).length, 0);
+  byId('photo-count').textContent = photoTotal;
+  const storyCount = byId('story-count');
+  if (storyCount) storyCount.textContent = storyTotal;
+  byId('timeline-range').textContent = `${year}.01 — ${year}.12 · ${chapters.length} 章 / ${photoTotal} 帧`;
+
+  const colophonCopy = byId('colophon-copy');
+  if (colophonCopy) colophonCopy.textContent = `© ${year} Singning901`;
+
   const numbered = (number) => String(number).padStart(2, '0');
 
   function renderCover(cover) {
     const media = byId('cover-media');
     const caption = byId('cover-title');
     const detail = byId('cover-detail');
+    const coverGps = byId('cover-gps');
+    const coverGear = byId('cover-gear');
+    media.querySelector('picture')?.remove();
+    coverGear?.replaceChildren();
+    if (coverGear) coverGear.hidden = true;
+    coverGps?.replaceChildren();
+    if (coverGps) coverGps.hidden = true;
+
+    const source = cover && text(cover.src);
+    caption.textContent = text(cover?.title) || (source ? '年度封面' : '年度封面待选');
     detail.textContent = `COVER / ${year}`;
-    if (!cover || !text(cover.src)) return;
-    caption.textContent = text(cover.title) || '年度封面';
-    detail.textContent = [text(cover.location), text(cover.captured)].filter(Boolean).join(' / ') || detail.textContent;
-    detail.removeAttribute('lang');
+    if (ambient) {
+      if (source) ambient.style.setProperty('--yb-ambient-image', `url("${source}")`);
+      else ambient.style.removeProperty('--yb-ambient-image');
+    }
+    if (!source) {
+      media.dataset.empty = '封面待选';
+      return;
+    }
+
+    const coverDate = text(cover.captured) || text(cover.exif?.captured);
+    const detailText = [text(cover.location), coverDate].filter(Boolean).join(' / ');
+    detail.textContent = detailText || `COVER / ${year}`;
+
+    const coordinates = metadata?.gps(cover);
+    if (coordinates && coverGps) {
+      const link = create('a', 'yb-gps-link', `GPS ${coordinates.label} ↗`);
+      link.href = coordinates.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.referrerPolicy = 'no-referrer';
+      link.setAttribute('aria-label', `${coordinates.label}，在 OpenStreetMap 中查看封面拍摄位置（新窗口）`);
+      coverGps.append(link);
+      coverGps.hidden = false;
+    }
+
+    if (coverGear) {
+      const coverInfo = metadata?.entries(cover, true) || [];
+      for (const item of coverInfo) {
+        if (!['camera', 'lens', 'focal', 'aperture', 'shutter', 'iso'].includes(item.key)) continue;
+        const row = create('div', 'yb-cover__gear-item');
+        row.append(create('dt', '', item.label), create('dd', '', item.value));
+        coverGear.append(row);
+      }
+      coverGear.hidden = !coverGear.children.length;
+    }
+
     const picture = create('picture');
     const image = create('img');
     image.alt = text(cover.alt) || caption.textContent;
     image.decoding = 'async';
     image.fetchPriority = 'high';
     if (text(cover.mobileSrc)) {
-      const source = create('source');
-      source.media = '(max-width: 680px)';
-      source.srcset = cover.mobileSrc;
-      picture.append(source);
+      const mobile = create('source');
+      mobile.media = '(max-width: 680px)';
+      mobile.srcset = cover.mobileSrc;
+      picture.append(mobile);
     }
     picture.append(image);
     image.addEventListener('load', () => { delete media.dataset.empty; }, { once: true });
     image.addEventListener('error', () => {
-      if (picture.querySelector('source')) {
-        picture.querySelector('source').remove();
+      const mobile = picture.querySelector('source');
+      if (mobile) {
+        mobile.remove();
         return;
       }
       picture.remove();
@@ -107,15 +215,6 @@
     media.append(picture);
   }
   renderCover(meta.cover);
-  const metadata = window.YearbookMetadata;
-  if (meta.cover && metadata) {
-    const readout = metadata.render(meta.cover);
-    if (readout) {
-      const holder = create('details', 'yb-cover__metadata');
-      holder.append(create('summary', '', '封面拍摄参数'), readout);
-      document.querySelector('.yb-cover').append(holder);
-    }
-  }
 
   const dialog = byId('lightbox');
   const stage = byId('lightbox-stage');
@@ -125,9 +224,10 @@
   let activeIndex = 0;
   let returnFocus = null;
 
-  function showPhoto() {
+  function showPhoto(step = 0) {
     const photo = currentSet[activeIndex];
     const image = create('img');
+    image.dataset.ybSlide = step < 0 ? 'prev' : step > 0 ? 'next' : 'first';
     const status = create('span', '', '照片加载中');
     status.setAttribute('role', 'status');
     stage.replaceChildren(status, image);
@@ -146,8 +246,10 @@
     byId('lightbox-metadata')?.remove();
     const readout = metadata?.render(photo);
     if (readout) {
-      readout.id = 'lightbox-metadata';
-      tech.after(readout);
+      const holder = create('details', 'yb-lightbox__metadata');
+      holder.id = 'lightbox-metadata';
+      holder.append(create('summary', '', '拍摄档案'), readout);
+      tech.after(holder);
     }
     byId('lightbox-note').textContent = text(photo.note);
     byId('lightbox-count').textContent = `${numbered(activeIndex + 1)} / ${numbered(currentSet.length)}`;
@@ -158,7 +260,7 @@
   function stepPhoto(step) {
     if (!dialog.open || currentSet.length < 2) return;
     activeIndex = (activeIndex + step + currentSet.length) % currentSet.length;
-    showPhoto();
+    showPhoto(step);
   }
 
   previous.addEventListener('click', () => stepPhoto(-1));
@@ -179,15 +281,27 @@
     returnFocus = null;
   });
 
-  function renderPhoto(photo, viewable, index, lead) {
-    const figure = create('figure', lead ? 'yb-photo yb-photo--lead' : 'yb-photo');
+  function isPortrait(photo) {
+    const exif = photo.exif && typeof photo.exif === 'object' ? photo.exif : {};
+    return Number(exif.width) > 0 && Number(exif.height) > 0 && Number(exif.height) > Number(exif.width);
+  }
+
+  function renderPhoto(photo, viewable, index, layout) {
+    const figure = create('figure', 'yb-photo');
+    const portrait = isPortrait(photo);
+    if (portrait) figure.classList.add('yb-photo--portrait');
+    if (layout.lead) figure.classList.add('yb-photo--lead', 'yb-photo--wide');
+    if (layout.solo) figure.classList.add('yb-photo--solo');
+    if (layout.solo && !portrait) figure.classList.add('yb-photo--wide');
+    if (layout.flip) figure.classList.add('yb-photo--flip');
+
     const hasSource = Boolean(text(photo.src));
     const media = create(hasSource ? 'button' : 'div', 'yb-photo__media yb-placeholder');
     if (hasSource) {
-      const captionedName = `查看照片：${photo.title}`;
       media.classList.add('yb-photo__open');
       media.type = 'button';
-      media.setAttribute('aria-label', captionedName);
+      media.setAttribute('aria-label', `查看照片：${photo.title}`);
+      media.setAttribute('aria-haspopup', 'dialog');
       media.dataset.empty = '照片加载中';
       const image = create('img');
       const thumb = text(photo.thumb);
@@ -219,15 +333,48 @@
       media.dataset.empty = '待补照片';
       media.setAttribute('aria-hidden', 'true');
     }
-    const caption = create('figcaption');
-    const counter = create('span', 'yb-meta yb-photo__number', numbered(index + 1));
+
+    const info = create('div', 'yb-photo__info');
+
+    const caption = create('figcaption', 'yb-photo__caption');
+    const counter = create('span', 'yb-photo__number', numbered(index + 1));
     counter.setAttribute('aria-hidden', 'true');
-    caption.append(counter, create('strong', '', photo.title));
-    if (text(photo.location)) caption.append(create('span', '', photo.location));
-    if (!hasSource) caption.append(create('span', '', '尚未上传'));
-    figure.append(media, caption);
-    const readout = metadata?.render(photo, true);
-    if (readout) figure.append(readout);
+    const heading = create('div', 'yb-photo__heading');
+    heading.append(create('strong', '', photo.title));
+    if (text(photo.location)) heading.append(create('span', 'yb-photo__place', photo.location));
+    if (!hasSource) heading.append(create('span', 'yb-photo__place', '尚未上传'));
+    caption.append(counter, heading);
+    info.append(caption);
+
+    const values = metadata?.entries(photo, true) || [];
+    const value = (key) => values.find((item) => item.key === key);
+    const gear = ['camera', 'lens'].map(value).filter(Boolean);
+    const specs = ['focal', 'aperture', 'shutter', 'iso'].map(value).filter(Boolean);
+    if (gear.length || specs.length) {
+      const block = create('div', 'yb-photo__meta');
+      if (gear.length) {
+        const list = create('dl', 'yb-photo__gear');
+        for (const item of gear) {
+          const row = create('div', 'yb-photo__gear-row');
+          row.append(create('dt', 'yb-photo__label', item.label), create('dd', '', item.value));
+          list.append(row);
+        }
+        block.append(list);
+      }
+      if (specs.length) {
+        const list = create('dl', 'yb-photo__specs');
+        for (const item of specs) {
+          const cell = create('div', 'yb-photo__spec');
+          cell.append(create('dt', 'yb-photo__label', item.label), create('dd', '', item.value));
+          list.append(cell);
+        }
+        block.append(list);
+      }
+      info.append(block);
+    }
+
+    if (text(photo.note)) info.append(create('p', 'yb-photo__note', text(photo.note)));
+
     const coordinates = metadata?.gps(photo);
     if (coordinates) {
       const row = create('div', 'yb-photo__gps');
@@ -238,65 +385,100 @@
       link.referrerPolicy = 'no-referrer';
       link.setAttribute('aria-label', '在 OpenStreetMap 中查看拍摄位置（新窗口）');
       row.append(link);
-      figure.append(row);
+      info.append(row);
     }
+
+    figure.append(media, info);
     return figure;
   }
 
   if (!chapters.length) return;
 
   const content = document.createDocumentFragment();
-  const chapterIndex = create('ol');
-  if (chapters.length > 1) {
-    const navigation = create('nav', 'yb-chapter-nav');
-    navigation.setAttribute('aria-label', '章节目录');
-    const dropdown = create('details');
-    dropdown.append(create('summary', '', '章节目录'), chapterIndex);
-    navigation.append(dropdown);
-    content.append(navigation);
-  }
+  const totalLabel = numbered(chapters.length);
 
-  chapters.forEach((chapter) => {
+  chapters.forEach((chapter, chapterIndex) => {
     const section = create('article', 'yb-chapter');
     const chapterTitle = text(chapter.title) || '未命名章节';
     section.id = chapter.anchor;
     section.tabIndex = -1;
+
+    const header = create('header', 'yb-chapter__head');
+    const label = create('div', 'yb-chapter__rail');
     const date = create(chapter.dateKey ? 'time' : 'span', 'yb-chapter__date', text(chapter.date) || '待定');
     if (chapter.dateKey) date.dateTime = chapter.dateKey;
-    const label = create('div', 'yb-chapter__rail');
     label.append(date);
-    if (text(chapter.kicker)) label.append(create('p', 'yb-meta', chapter.kicker));
-    const story = create('div', 'yb-chapter__body');
+    if (text(chapter.kicker)) label.append(create('p', 'yb-chapter__kicker', text(chapter.kicker)));
+    label.append(create('p', 'yb-chapter__count', `${numbered(chapterIndex + 1)} / ${totalLabel}`));
+
+    const intro = create('div', 'yb-chapter__intro');
+    const titleWrap = create('div', 'yb-chapter__title');
     const heading = create('h3', '', chapterTitle);
     heading.id = `heading-${chapter.anchor}`;
     section.setAttribute('aria-labelledby', heading.id);
-    story.append(heading);
-    if (text(chapter.archiveNote)) story.append(create('p', 'yb-meta', chapter.archiveNote));
-    (Array.isArray(chapter.story) ? chapter.story : []).map(text).filter(Boolean).forEach((line) => story.append(create('p', '', line)));
+    if (text(chapter.archiveNote)) titleWrap.append(create('p', 'yb-chapter__archive', text(chapter.archiveNote)));
+    titleWrap.append(heading);
+    intro.append(titleWrap);
+    if (chapter.storyLines.length) {
+      const prose = create('div', 'yb-chapter__prose');
+      for (const line of chapter.storyLines) prose.append(create('p', 'yb-chapter__story', line));
+      intro.append(prose);
+    }
+    header.append(label, intro);
+    section.append(header);
 
     const photos = chapter.photos.map((photo, index) => ({ ...photo, src: text(photo.src), title: text(photo.title) || `照片 ${numbered(index + 1)}` }));
     if (photos.length) {
-      const gallery = create('div', 'yb-chapter__gallery');
+      const solo = photos.length === 1;
+      const lead = photos.length > 2 && photos.length % 2 === 1;
+      const gallery = create('div', 'yb-chapter__gallery' + (solo ? ' yb-chapter__gallery--solo' : lead ? ' yb-chapter__gallery--feature' : ' yb-chapter__gallery--pair'));
       const viewable = photos.filter((photo) => photo.src);
-      // An odd-length gallery has one lead plate, then pairs without an orphan cell.
-      photos.forEach((photo, index) => gallery.append(renderPhoto(photo, viewable, index, index === 0 && photos.length % 2 === 1)));
-      story.append(gallery);
+      photos.forEach((photo, index) => {
+        const portrait = isPortrait(photo);
+        // Adjacent portrait chapters alternate sides so the whitespace stays part of the rhythm.
+        const flip = solo && portrait && chapterIndex % 2 === 0;
+        gallery.append(renderPhoto(photo, viewable, index, { lead: lead && index === 0, solo, flip }));
+      });
+      section.append(gallery);
     } else {
-      story.append(create('p', 'yb-note', '这一章尚未收录照片。'));
+      section.append(create('p', 'yb-note yb-chapter__empty', '这一章尚未收录照片。'));
     }
-    section.append(label, story);
     content.append(section);
-
-    if (chapters.length > 1) {
-      const item = create('li');
-      const link = create('a');
-      link.href = `#${chapter.anchor}`;
-      link.append(create('span', 'yb-meta', date.textContent), create('span', '', chapterTitle));
-      item.append(link);
-      chapterIndex.append(item);
-    }
   });
   output.replaceChildren(content);
+
+  // A quiet chapter index on the right; it disappears on narrow screens.
+  if (chapters.length > 1) {
+    const pager = create('nav', 'yb-pager');
+    pager.setAttribute('aria-label', '章节快速导航');
+    const pagerLinks = chapters.map((chapter) => {
+      const link = create('a');
+      link.href = `#${chapter.anchor}`;
+      link.setAttribute('aria-label', `${text(chapter.date)} ${text(chapter.title) || '未命名章节'}`.trim());
+      link.append(create('span', '', text(chapter.date)));
+      pager.append(link);
+      return link;
+    });
+    document.body.append(pager);
+    if ('IntersectionObserver' in window) {
+      const activeObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const active = chapters.findIndex((chapter) => chapter.anchor === entry.target.id);
+          pagerLinks.forEach((link, index) => {
+            const on = index === active;
+            link.classList.toggle('is-active', on);
+            if (on) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        }
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      chapters.forEach((chapter) => {
+        const section = byId(chapter.anchor);
+        if (section) activeObserver.observe(section);
+      });
+    }
+  }
 
   // A deferred script creates the chapter anchors; restore incoming deep links after rendering.
   if (location.hash.startsWith('#chapter-')) byId(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
