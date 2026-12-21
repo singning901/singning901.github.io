@@ -33,6 +33,75 @@ window.YEARBOOK = {
   },
   "chapters": [
     {
+      "id": "winter-birds",
+      "date": "01.16",
+      "kicker": "冬 · 鸟影",
+      "title": "枝头与水边",
+      "accent": "",
+      "story": [
+        "一月的晴天里，鸟雀落在红果枝头，也落在浅水边。"
+      ],
+      "photos": [
+        {
+          "id": "p11",
+          "src": "/img/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp",
+          "title": "红果间的珠颈斑鸠",
+          "alt": "一只珠颈斑鸠停在结着红色果实的枝条间，颈侧有黑白斑点，背后是蓝天。",
+          "location": "",
+          "note": "红果还没落尽，白头鹎停在了枝头。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-01-16 11:37:16",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.001,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-01-16 11:37:16",
+          "exported": "5568×3712"
+        },
+        {
+          "id": "p12",
+          "src": "/img/yearbook-3054929a-ae79-4194-ba74-fbc2b70df717.webp",
+          "title": "浅水边",
+          "alt": "一只红嘴蓝鹊站在浅水中的石头上低头饮水，长尾伸向身后。",
+          "location": "",
+          "note": "它低头喝水，水面荡开一圈圆纹。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-01-16 16:01:03",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.001,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-01-16 16:01:03",
+          "exported": "5568×3712"
+        }
+      ],
+      "archiveNote": ""
+    },
+    {
       "id": "railway",
       "date": "02.26",
       "archiveNote": "",
@@ -75,6 +144,103 @@ window.YEARBOOK = {
       ]
     },
     {
+      "id": "blossoms",
+      "date": "03.24",
+      "kicker": "春 · 花间",
+      "title": "花间来客",
+      "accent": "",
+      "story": [
+        "三月末的晴空下，花枝开得正盛，蜜蜂和天蛾先后飞来。"
+      ],
+      "photos": [
+        {
+          "id": "p15",
+          "src": "/img/yearbook-0714ea61-9d42-429c-b789-ac95da5fecf1.webp",
+          "title": "悬停",
+          "alt": "白色花枝与蓝天之间，一只天蛾悬停，旁边有蜜蜂落在花上。",
+          "location": "",
+          "note": "翅膀太快，只留下一个悬停的影子。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-24 17:32:01",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.000625,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-24 17:32:01",
+          "exported": "5568×3712"
+        },
+        {
+          "id": "p13",
+          "src": "/img/yearbook-891e41d3-3219-44d0-aea7-b84307e416d7.webp",
+          "title": "落在花心",
+          "alt": "粉色花朵密集地开在枝头，一只蜜蜂停在花心采蜜。",
+          "location": "",
+          "note": "蜜蜂钻进花心，停了一会儿。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-24 17:20:33",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.00125,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-24 17:20:33",
+          "exported": "5568×3712"
+        },
+        {
+          "id": "p14",
+          "src": "/img/yearbook-d1589962-f925-4df2-a776-6afb6ee82c5d.webp",
+          "title": "近处的花枝",
+          "alt": "近景花枝上开着浅粉色花朵，一只蜜蜂抱着花蕊悬在花下。",
+          "location": "",
+          "note": "靠近一些，花瓣的脉络和绒毛都能看清。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-24 17:28:13",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.0008,
+            "iso": 800,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-24 17:28:13",
+          "exported": "5568×3712"
+        }
+      ],
+      "archiveNote": ""
+    },
+    {
       "id": "moon",
       "date": "03.28",
       "archiveNote": "",
@@ -114,6 +280,88 @@ window.YEARBOOK = {
           "exported": "3086×2056"
         }
       ]
+    },
+    {
+      "id": "white-cat",
+      "date": "05.22",
+      "kicker": "初夏 · 草地",
+      "title": "草间的蓝眼睛",
+      "accent": "",
+      "story": [
+        "傍晚的草地还有光，一只白猫卧在草丛里，蓝色的眼睛望向远处。"
+      ],
+      "photos": [
+        {
+          "id": "p16",
+          "src": "/img/yearbook-e467dd49-8b3b-47c9-b40a-820b519ee0ae.webp",
+          "title": "草间的蓝眼睛",
+          "alt": "一只白猫卧在草地上，侧脸望向右边，蓝色眼睛和白色毛发被傍晚的光照亮。",
+          "location": "",
+          "note": "它只是安静地卧着，偶尔看一眼远处。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-05-22 18:05:33",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.003125,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-05-22 18:05:33",
+          "exported": "5568×3712"
+        }
+      ],
+      "archiveNote": ""
+    },
+    {
+      "id": "cloud-break",
+      "date": "06.15",
+      "kicker": "夏 · 云隙",
+      "title": "云隙",
+      "accent": "",
+      "story": [
+        "六月中旬的傍晚，云压得很低，光从云缝里落下来。"
+      ],
+      "photos": [
+        {
+          "id": "p17",
+          "src": "/img/yearbook-c8751b69-fff4-47b0-9a80-a0a48db83204.webp",
+          "title": "云隙下的球场",
+          "alt": "大片云层遮住天空，阳光从云隙中透出，下方是操场看台和楼群。",
+          "location": "",
+          "note": "云层厚得像另一座山，光只从中间漏下一小片。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+            "captured": "2026-06-15 18:55:43",
+            "focalLength": 16,
+            "aperture": 3.5,
+            "exposureTime": 0.0004,
+            "iso": 400,
+            "width": 5568,
+            "height": 3712,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+          "captured": "2026-06-15 18:55:43",
+          "exported": "5568×3712"
+        }
+      ],
+      "archiveNote": ""
     },
     {
       "id": "after-rain",
