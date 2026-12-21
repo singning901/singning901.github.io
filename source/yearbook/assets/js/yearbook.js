@@ -402,6 +402,7 @@
     const chapterTitle = text(chapter.title) || '未命名章节';
     section.id = chapter.anchor;
     section.tabIndex = -1;
+    if ([...chapterTitle].length >= 10) section.classList.add('yb-chapter--long-title');
 
     const header = create('header', 'yb-chapter__head');
     const label = create('div', 'yb-chapter__rail');
