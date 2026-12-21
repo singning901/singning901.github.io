@@ -1126,48 +1126,8 @@ window.YEARBOOK = {
       "story": [
         "我的56 F1.8镜头终于到了，高高兴兴带出门去试拍了几张照片，自认为效果还不错呢。",
         "日光落在松针和球果上。",
-        "连细小的尖刺也亮了起来，背景被虚成蓝、金、绿交错的色块。"
-      ],
-      "photos": [
-        {
-          "id": "p09",
-          "src": "/img/yearbook-1fc129b5-c6ac-4901-b6d3-f1ce19140d58.webp",
-          "title": "松果与光",
-          "alt": "我的56 F1.8镜头终于到了，高高兴兴带出门去试拍了几张照片，自认为效果还不错呢。  日光落在松针和球果上。  连细小的尖刺也亮了起来，背景被虚成蓝、金、绿交错的色块。",
-          "location": "",
-          "note": "",
-          "exif": {
-            "make": "NIKON CORPORATION",
-            "model": "NIKON Z 30",
-            "lens": "TTARTISAN 56mmF1.8Z",
-            "captured": "2026-11-12 15:19:19",
-            "focalLength": 56,
-            "aperture": 1.8,
-            "exposureTime": 0.0015625,
-            "iso": 100,
-            "width": 3039,
-            "height": 4558,
-            "orientation": 8
-          },
-          "thumb": "",
-          "specs": [],
-          "publishGps": false,
-          "camera": "NIKON CORPORATION NIKON Z 30",
-          "lens": "TTARTISAN 56mmF1.8Z",
-          "captured": "2026-11-12 15:19:19",
-          "exported": "3039×4558"
-        }
-      ]
-    },
-    {
-      "id": "autumn-details",
-      "date": "11.12",
-      "archiveNote": "",
-      "kicker": "深秋 · 草木",
-      "title": "秋日的细部",
-      "accent": "#8f7a45",
-      "story": [
-        "同一天的午后，镜头从松枝移向脚边：石缝里的苔藓，和枝头尚未落下的悬铃木果球。"
+        "连细小的尖刺也亮了起来，背景被虚成蓝、金、绿交错的色块。",
+        "同一天的午后，又把镜头转向脚边：石缝里的苔藓，和枝头尚未落下的悬铃木果球。"
       ],
       "photos": [
         {
@@ -1225,6 +1185,34 @@ window.YEARBOOK = {
           "exported": "2508×1672",
           "specs": [],
           "thumb": ""
+        },
+        {
+          "id": "p09",
+          "src": "/img/yearbook-1fc129b5-c6ac-4901-b6d3-f1ce19140d58.webp",
+          "title": "松果与光",
+          "alt": "我的56 F1.8镜头终于到了，高高兴兴带出门去试拍了几张照片，自认为效果还不错呢。  日光落在松针和球果上。  连细小的尖刺也亮了起来，背景被虚成蓝、金、绿交错的色块。",
+          "location": "",
+          "note": "",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "TTARTISAN 56mmF1.8Z",
+            "captured": "2026-11-12 15:19:19",
+            "focalLength": 56,
+            "aperture": 1.8,
+            "exposureTime": 0.0015625,
+            "iso": 100,
+            "width": 3039,
+            "height": 4558,
+            "orientation": 8
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "TTARTISAN 56mmF1.8Z",
+          "captured": "2026-11-12 15:19:19",
+          "exported": "3039×4558"
         }
       ]
     },
