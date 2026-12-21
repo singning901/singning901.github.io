@@ -158,6 +158,74 @@ window.YEARBOOK = {
       "archiveNote": ""
     },
     {
+      "id": "creek-loco",
+      "date": "02.20",
+      "archiveNote": "",
+      "kicker": "早春 · 动静",
+      "title": "流水与机车",
+      "story": [
+        "同一天的傍晚，溪水在石头上碎成白花，机车从桥上慢慢驶过。"
+      ],
+      "photos": [
+        {
+          "id": "p35",
+          "src": "/img/yearbook-1d73c843-6305-4746-9818-6f1b411cd9d4.webp",
+          "title": "溪流",
+          "alt": "溪水从石头上层层跌落，被慢门拉成白色的丝带，岸边的枯草泛着金色。",
+          "location": "",
+          "note": "0.2 秒的慢门，把水拉成了一条白线。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-02-20 17:16:44",
+            "focalLength": 250,
+            "aperture": 25,
+            "exposureTime": 0.2,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-02-20 17:16:44",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p36",
+          "src": "/img/yearbook-2d6a037b-5351-4642-ac8c-f06e827a822d.webp",
+          "title": "东风 7088",
+          "alt": "一台绿色东风内燃机车从铁路桥上驶过，车身上写着“东风 7088”和“太局太段”。",
+          "location": "",
+          "note": "绿色的车身从浅蓝色的桥栏上方经过。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-02-20 17:19:30",
+            "focalLength": 135,
+            "aperture": 6.3,
+            "exposureTime": 0.000625,
+            "iso": 800,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-02-20 17:19:30",
+          "exported": "2508×1672"
+        }
+      ]
+    },
+    {
       "id": "railway",
       "date": "02.26",
       "archiveNote": "",
@@ -334,22 +402,114 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-03-28 18:44:03",
           "exported": "3086×2056"
-        },
+        }
+      ]
+    },
+    {
+      "id": "crested-grebes",
+      "date": "03.29",
+      "archiveNote": "",
+      "kicker": "春 · 水鸟",
+      "title": "水上的凤头䴙䴘",
+      "story": [
+        "三月的傍晚，凤头䴙䴘在安静的水面上停了一会儿。"
+      ],
+      "photos": [
         {
-          "id": "p31",
-          "src": "/img/yearbook-1dd90a31-76dd-4a65-8d3f-cd209d94b10d.webp",
-          "title": "月面",
-          "alt": "黑色背景上的满月，月海与环形山清晰可见，右下角带有 singning901 水印。",
+          "id": "p33",
+          "src": "/img/yearbook-4a863eba-dfbb-4e87-b9c7-1701e7d051db.webp",
+          "title": "凤头䴙䴘",
+          "alt": "一只凤头䴙䴘浮在灰绿色的水面上，头顶竖着黑色的冠羽，颈部带着栗红色。",
           "location": "",
-          "note": "",
+          "note": "头顶的黑冠立起来，像一顶尖帽子。",
           "exif": {
-            "width": 2196,
-            "height": 1463
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-29 16:40:35",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.00125,
+            "iso": 400,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
           },
           "thumb": "",
           "specs": [],
           "publishGps": false,
-          "exported": "2196×1463"
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-29 16:40:35",
+          "exported": "2508×1672"
+        },
+        {
+          "id": "p34",
+          "src": "/img/yearbook-0ec80e90-6386-4639-9970-ff4863b1127b.webp",
+          "title": "水波里的凤头䴙䴘",
+          "alt": "一只凤头䴙䴘在水面上游动，身后拖出层层涟漪，倒影在水里轻轻晃动。",
+          "location": "",
+          "note": "它慢慢游过，水面只留下一圈圈波纹。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-29 16:40:40",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.00125,
+            "iso": 400,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-29 16:40:40",
+          "exported": "2508×1672"
+        }
+      ]
+    },
+    {
+      "id": "spring-magpie",
+      "date": "03.31",
+      "archiveNote": "",
+      "kicker": "春 · 鸟影",
+      "title": "草地上的喜鹊",
+      "story": [
+        "三月末的傍晚，草地上的喜鹊停了一会儿。"
+      ],
+      "photos": [
+        {
+          "id": "p32",
+          "src": "/img/yearbook-03b8f713-7cbc-4cf3-928c-4648973512b8.webp",
+          "title": "草地上的喜鹊",
+          "alt": "一只喜鹊站在泛着金光的草地上，黑白羽毛和蓝色翼羽在夕照里很分明。",
+          "location": "",
+          "note": "它侧过头，像是在听风。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-03-31 18:18:29",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.005,
+            "iso": 400,
+            "width": 1672,
+            "height": 2508,
+            "orientation": 1
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-03-31 18:18:29",
+          "exported": "1672×2508"
         }
       ]
     },
@@ -940,6 +1100,32 @@ window.YEARBOOK = {
           "lens": "TTARTISAN 56mmF1.8Z",
           "captured": "2026-11-12 15:19:19",
           "exported": "3039×4558"
+        }
+      ]
+    },
+    {
+      "id": "november-moon",
+      "date": "11.24",
+      "archiveNote": "",
+      "kicker": "冬 · 月面",
+      "title": "十一月的月亮",
+      "story": [],
+      "photos": [
+        {
+          "id": "p31",
+          "src": "/img/yearbook-1dd90a31-76dd-4a65-8d3f-cd209d94b10d.webp",
+          "title": "月面",
+          "alt": "黑色背景上的满月，月海与环形山清晰可见，右下角带有 singning901 水印。",
+          "location": "",
+          "note": "",
+          "exif": {
+            "width": 2196,
+            "height": 1463
+          },
+          "thumb": "",
+          "specs": [],
+          "publishGps": false,
+          "exported": "2196×1463"
         }
       ]
     },
