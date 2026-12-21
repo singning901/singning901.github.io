@@ -39,6 +39,29 @@
       两个带边框的方块很丑，且「向下」没有实际作用。 %>
 </section>
 
+<!-- ── 摄影年鉴入口 ────────────────────────────────────────────────
+     和 N1000 同一种整条入口，放在首屏之后第一个位置，
+     让年鉴在首页一眼能看到。整块是一个 <a>，点哪儿都进 /yearbook/。 -->
+<section class="section project-entry">
+  <header class="section-head">
+    <div class="section-label"><b class="sec-num">00</b>ARCHIVE</div>
+    <h2 class="section-title">把日子拍下来</h2>
+    <p class="section-sub">按快门落下的日子编排，十帧影像，八段时刻。</p>
+  </header>
+
+  <a class="proj proj--yearbook" href="<%- url_for('/yearbook/') %>">
+    <div class="proj-media" aria-hidden="true">
+      <img src="<%- url_for('/img/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp') %>" alt="" loading="lazy" />
+    </div>
+    <div class="proj-body">
+      <span class="proj-label">YEARBOOK &middot; 摄影年鉴</span>
+      <h2 class="proj-title">镜头里的 2026</h2>
+      <p class="proj-desc">从二月的钢轨到十二月的跑道，十帧影像、八段时刻，还有一本记在旁边的摄影手记。</p>
+      <span class="proj-cta">翻阅年鉴 <i>&#8594;</i></span>
+    </div>
+  </a>
+</section>
+
 <!-- ── N1000 专用入口 ────────────────────────────────────────────────
      独立的数字样机入口：一个整条的深色媒体带，跟上面留白的首屏拉开对比，
      让人一眼看出这是"另一个世界"，而不是又一张链接卡。
@@ -48,7 +71,7 @@
       这样刻度尺(ticksIn)、steps(3) 硬切揭示(secRise)、通栏发丝线(ruleDraw)
       全都自动生效，不用另写一套动画。 %>
   <header class="section-head">
-    <div class="section-label"><b class="sec-num">00</b>LAB</div>
+    <div class="section-label"><b class="sec-num">01</b>LAB</div>
     <h2 class="section-title">一些小玩意</h2>
     <p class="section-sub">自己动手做的东西，点进去玩。</p>
   </header>
@@ -71,7 +94,7 @@
 <% if (cards.enable && cards.items && cards.items.length) { %>
 <section class="section">
   <header class="section-head">
-    <div class="section-label"><b class="sec-num">01</b>LINKS</div>
+    <div class="section-label"><b class="sec-num">02</b>LINKS</div>
     <h2 class="section-title"><%= cards.title %></h2>
     <% if (cards.subtitle) { %><p class="section-sub"><%= cards.subtitle %></p><% } %>
   </header>
@@ -111,7 +134,7 @@
 <!-- ── 文章列表 ───────────────────────────────────────── -->
 <section class="section">
   <header class="section-head">
-    <div class="section-label"><b class="sec-num">02</b>JOURNAL</div>
+    <div class="section-label"><b class="sec-num">03</b>JOURNAL</div>
     <h2 class="section-title">最近文章</h2>
   </header>
 
