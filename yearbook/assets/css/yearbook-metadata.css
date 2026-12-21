@@ -1,0 +1,25 @@
+/* Readable instrument readouts; all color tokens follow Liubai's four dayparts. */
+.yb .yb-exif { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 14px 20px; margin-block: 20px 0; padding-block: 18px 0; border-block-start: 1px solid var(--rule-2); }
+.yb-exif__item { min-width: 0; overflow-wrap: anywhere; }
+.yb .yb-exif dt { color: var(--ink-2); font: 500 .72rem/1.6 var(--font-sans); margin: 0 0 3px; }
+.yb .yb-exif dd { color: var(--ink); font: 500 .86rem/1.65 var(--font-mono); margin: 0; }
+.yb .yb-photo .yb-exif--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 12px; padding-block-start: 10px; gap: 7px 12px; }
+.yb .yb-photo .yb-exif--compact .yb-exif__item--wide { grid-column: span 2; }
+.yb .yb-exif--compact dd { font-size: .76rem; }
+.yb-gps-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.yb-gps-link:hover { color: var(--cinnabar); }
+.yb .yb-cover__metadata:empty { display: none; }
+.yb .yb-cover__metadata .yb-exif { margin-block-start: 4px; }
+.yb .yb-cover__metadata summary { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; font: 500 .76rem/1.5 var(--font-mono); color: var(--ink-2); }
+.yb .yb-cover__metadata summary::after { content: '+'; margin-inline-start: auto; font-size: 1rem; }
+.yb .yb-cover__metadata[open] summary::after { content: '−'; }
+.yb .yb-cover__metadata summary:hover { color: var(--ink); }
+.yb .yb-lightbox__caption { flex: 1 1 30rem; }
+.yb .yb-lightbox__caption .yb-exif { width: 100%; }
+.yb .yb-photo__gps { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block-start: 6px; color: var(--ink-2); font: 500 .72rem/1.5 var(--font-mono); }
+@media (max-width: 480px) {
+  .yb .yb-photo .yb-exif--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yb .yb-photo .yb-exif--compact .yb-exif__item--wide { grid-column: 1 / -1; }
+  .yb .yb-lightbox__caption .yb-exif { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .yb-exif__item:has(.yb-gps-link) { grid-column: 1 / -1; }
+}
