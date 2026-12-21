@@ -95,26 +95,97 @@
     if (typeof value === 'string') return value.split(/\r?\n\s*\r?\n/).map((line) => line.trim()).filter(Boolean);
     return null;
   }
+  function balanceCopy(container) {
+    if (!container) return;
+    const paragraphs = [...container.querySelectorAll('p')];
+    if (!paragraphs.length) return;
+    if (paragraphs.length === 1 || window.innerWidth <= 900) {
+      container.classList.remove('yb-copy-columns');
+      container.style.removeProperty('--yb-copy-left');
+      container.style.removeProperty('--yb-copy-right');
+      container.style.removeProperty('--yb-copy-rule');
+      container.replaceChildren(...paragraphs);
+      return;
+    }
+    container.classList.add('yb-copy-columns');
+    const columns = [...container.querySelectorAll(':scope > .yb-copy-col')];
+    if (columns.length !== 2) {
+      columns.splice(0, columns.length,
+        Object.assign(document.createElement('div'), { className: 'yb-copy-col' }),
+        Object.assign(document.createElement('div'), { className: 'yb-copy-col' }));
+      container.replaceChildren(...columns);
+    }
+    let best = { ratio: 0.5, index: Math.ceil(paragraphs.length / 2), difference: Infinity };
+    const measure = (element) => {
+      const style = getComputedStyle(element);
+      return {
+        height: element.getBoundingClientRect().height,
+        marginTop: parseFloat(style.marginTop) || 0
+      };
+    };
+    for (let ratio = 0.4; ratio <= 0.6001; ratio += 0.02) {
+      container.style.setProperty('--yb-copy-left', `${ratio.toFixed(2)}fr`);
+      container.style.setProperty('--yb-copy-right', `${(1 - ratio).toFixed(2)}fr`);
+      columns[0].replaceChildren(...paragraphs);
+      columns[1].replaceChildren();
+      const leftItems = paragraphs.map(measure);
+      columns[0].replaceChildren();
+      columns[1].replaceChildren(...paragraphs);
+      const rightItems = paragraphs.map(measure);
+      for (let index = 1; index < paragraphs.length; index += 1) {
+        let left = 0;
+        let right = 0;
+        for (let itemIndex = 0; itemIndex < index; itemIndex += 1) {
+          left += leftItems[itemIndex].height + (itemIndex === 0 ? 0 : leftItems[itemIndex].marginTop);
+        }
+        for (let itemIndex = index; itemIndex < paragraphs.length; itemIndex += 1) {
+          right += rightItems[itemIndex].height + (itemIndex === index ? 0 : rightItems[itemIndex].marginTop);
+        }
+        const difference = Math.abs(left - right);
+        if (difference < best.difference) {
+          best = { ratio: Math.round(ratio * 100) / 100, index, difference };
+        }
+      }
+    }
+    container.style.setProperty('--yb-copy-left', `${best.ratio.toFixed(2)}fr`);
+    container.style.setProperty('--yb-copy-right', `${(1 - best.ratio).toFixed(2)}fr`);
+    columns[0].replaceChildren(...paragraphs.slice(0, best.index));
+    columns[1].replaceChildren(...paragraphs.slice(best.index));
+    const boxRect = container.getBoundingClientRect();
+    const leftRect = columns[0].getBoundingClientRect();
+    const rightRect = columns[1].getBoundingClientRect();
+    container.style.setProperty('--yb-copy-rule', `${Math.round((leftRect.right + rightRect.left) / 2 - boxRect.left)}px`);
+  }
+  function balanceAllCopy() {
+    balanceCopy(document.querySelector('.yb-prologue__copy'));
+    balanceCopy(document.querySelector('.yb-colophon__story'));
+  }
   function renderPrologueCopy(value) {
     const paragraphs = copyParagraphs(value);
     const copy = document.querySelector('.yb-prologue__copy');
     if (paragraphs === null || !copy) return;
     copy.replaceChildren(...paragraphs.map((line) => create('p', 'yb-prologue__lede', line)));
+    balanceCopy(copy);
   }
   function renderColophonCopy(value) {
     const paragraphs = copyParagraphs(value);
     const story = document.querySelector('.yb-colophon__story');
     if (paragraphs === null || !story) return;
-    story.querySelectorAll(':scope > p').forEach((paragraph) => paragraph.remove());
-    const link = story.querySelector(':scope > a');
+    story.querySelectorAll(':scope > p, :scope > .yb-copy-col').forEach((element) => element.remove());
+    story.classList.remove('yb-copy-columns');
     for (const line of paragraphs) {
-      const paragraph = create('p', '', line);
-      if (link) story.insertBefore(paragraph, link);
-      else story.append(paragraph);
+      story.append(create('p', '', line));
     }
+    balanceCopy(story);
   }
   renderPrologueCopy(meta.prologue);
   renderColophonCopy(meta.colophon);
+  let balanceFrame = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(balanceFrame);
+    balanceFrame = requestAnimationFrame(balanceAllCopy);
+  }, { passive: true });
+  document.fonts?.ready.then(balanceAllCopy);
 
   const metadata = window.YearbookMetadata;
   const ambient = document.querySelector('.yb-ambient');
