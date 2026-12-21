@@ -75,6 +75,11 @@ export function validateYearbook(data, { writing = false } = {}) {
   string(meta.cn, '中文标题', writing);
   string(meta.en, '英文标题');
   string(meta.subtitle, '副标题');
+  for (const [key, label] of [['prologue', '卷首'], ['colophon', '关于']]) {
+    if (meta[key] != null && (!Array.isArray(meta[key]) || !meta[key].every((line) => typeof line === 'string'))) {
+      fail(`年鉴${label}文案需以段落列表保存。`);
+    }
+  }
   if (!Number.isInteger(meta.year) || meta.year < 1000 || meta.year > 9999) fail('年份必须是四位数字。');
   if (meta.cover != null) {
     if (!object(meta.cover)) fail('封面信息必须是对象。');

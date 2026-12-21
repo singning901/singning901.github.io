@@ -40,6 +40,8 @@ assert.throws(() => parseYearbook(`window.YEARBOOK = {"meta":{"year":2026,"cn":"
 assert.throws(() => parseYearbook('window.YEARBOOK = { meta: {}, chapters: [] };'), /不是有效 JSON/);
 await assert.rejects(store.save({ ...edited, chapters: [{ ...edited.chapters[0], date: '02.30' }] }, current.revision), /MM\.DD/);
 await assert.rejects(store.save({ ...edited, chapters: [{ ...edited.chapters[0], photos: [{ ...edited.chapters[0].photos[0], src: 'https://example.com/photo.jpg' }] }] }, current.revision), /assets\/photos/);
+await assert.rejects(store.save({ ...edited, meta: { ...edited.meta, prologue: '不是段落列表' } }, current.revision), /卷首.*段落列表/);
+await assert.rejects(store.save({ ...edited, meta: { ...edited.meta, colophon: [1] } }, current.revision), /关于.*段落列表/);
 const privateGps = structuredClone(current.data);
 privateGps.chapters[0].photos[0].exif = { model: 'Camera', exposureTime: 0.004, captured: '2026-12-21 09:32:10', gps: { latitude: 0, longitude: 0, altitude: 0 }, futureCalibration: 'preserved' };
 privateGps.chapters[0].photos[0].publishGps = false;

@@ -129,6 +129,11 @@
   #p-yearbook .yb-detail>summary{cursor:pointer;min-height:44px;padding:11px 0;color:var(--ink);font-weight:650;overflow-wrap:anywhere}
   #p-yearbook .yb-detail[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:12px}
   #p-yearbook .yb-photos{margin:18px 0;border-block:1px solid var(--rule);padding:12px 0}
+  #p-yearbook .yb-copy{margin:18px 0 0;border-top:1px solid var(--rule);padding:16px 0 0}
+  #p-yearbook .yb-copy legend{font-weight:650;font-size:15px;padding:0 8px 0 0}
+  #p-yearbook .yb-copy .hint{margin:4px 0 12px;line-height:1.8}
+  #p-yearbook .yb-copy textarea{width:100%;min-height:164px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:0;background:var(--paper);color:var(--ink);font:14px/1.9 var(--sans);letter-spacing:0;resize:vertical}
+  #p-yearbook .yb-copy textarea:focus{border-color:var(--red)}
   #p-yearbook .yb-photo{background:var(--paper);border:1px solid var(--rule);padding:0 12px 12px;margin:10px 0}
   #p-yearbook .yb-photo:not([open]){padding-bottom:0}
   #p-yearbook .yb-item-actions{margin-top:16px}
@@ -286,6 +291,14 @@
       <fieldset class="yb-photos">
         <legend>封面图片</legend>
         <div id="yb-cover"></div>
+      </fieldset>
+      <fieldset class="yb-copy">
+        <legend>卷首与关于文案</legend>
+        <p class="hint">空行分段。卷首显示在首页“卷首”部分；“关于”显示在页脚“关于年鉴”部分。保存后打开年鉴预览查看。</p>
+        <div class="yb-fields">
+          <div class="yb-field yb-full"><label for="yb-prologue">卷首文案</label><textarea id="yb-prologue" rows="5" maxlength="10000" placeholder="空行分段……"></textarea></div>
+          <div class="yb-field yb-full"><label for="yb-colophon">关于文案</label><textarea id="yb-colophon" rows="5" maxlength="10000" placeholder="空行分段……"></textarea></div>
+        </div>
       </fieldset>
     </form>
     <div class="yb-body">

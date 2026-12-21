@@ -43,6 +43,12 @@
     wrap.append(label, input);
     return wrap;
   }
+  function paragraphText(value) {
+    return Array.isArray(value) ? value.filter((line) => typeof line === 'string').join('\n\n') : '';
+  }
+  function parseParagraphs(value) {
+    return value.split(/\r?\n\s*\r?\n/g).map((line) => line.trim()).filter(Boolean);
+  }
   function media(item, target, isCover = false) {
     const section = make('div');
     const fields = make('div', 'yb-fields');
@@ -135,6 +141,8 @@
     data.meta.en = $('#yb-en').value;
     data.meta.year = Number($('#yb-year').value);
     data.meta.subtitle = $('#yb-subtitle').value;
+    data.meta.prologue = parseParagraphs($('#yb-prologue').value);
+    data.meta.colophon = parseParagraphs($('#yb-colophon').value);
     const oldCover = data.meta.cover && typeof data.meta.cover === 'object' ? data.meta.cover : {};
     const cover = { ...oldCover };
     for (const input of $$('[data-yb-cover-key]', $('#yb-cover'))) cover[input.dataset.ybCoverKey] = input.value;
@@ -156,7 +164,7 @@
       chapter.title = values.title;
       chapter.kicker = values.kicker;
       chapter.archiveNote = values.archiveNote;
-      chapter.story = values.story.split(/\r?\n\s*\r?\n/g).map((line) => line.trim()).filter(Boolean);
+      chapter.story = parseParagraphs(values.story);
       chapter.photos = $$('.yb-photo-editor', section).map((photoSection) => {
         const prior = photoSource.get(photoSection) || {};
         const photo = { ...prior };
@@ -225,6 +233,8 @@
     $('#yb-en').value = archive.meta.en || '';
     $('#yb-year').value = archive.meta.year;
     $('#yb-subtitle').value = archive.meta.subtitle || '';
+    $('#yb-prologue').value = paragraphText(archive.meta.prologue);
+    $('#yb-colophon').value = paragraphText(archive.meta.colophon);
     const cover = archive.meta.cover || {};
     const coverView = media(cover, $('#yb-cover'), true);
     for (const input of $$('[data-yb-key]', coverView)) {
