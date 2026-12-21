@@ -1018,6 +1018,62 @@ window.YEARBOOK = {
           "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
           "captured": "2026-11-06 16:07:19",
           "exported": "1672×2508"
+        },
+        {
+          "id": "p39",
+          "src": "/img/yearbook-c9ecde33-fc64-4141-a9ad-14922e917d50.webp",
+          "title": "湖边的金柳",
+          "alt": "夕阳把湖边的柳树染成金黄色，树影和远处的高楼一起倒映在平静的水面。",
+          "location": "",
+          "note": "风停下来的时候，湖面把秋天完整地抄了一遍。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-11-06 16:28:47",
+            "focalLength": 50,
+            "aperture": 4.5,
+            "exposureTime": 0.0008,
+            "iso": 500,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-11-06 16:28:47",
+          "exported": "2508×1672",
+          "specs": [],
+          "thumb": ""
+        },
+        {
+          "id": "p40",
+          "src": "/img/yearbook-d061726e-7576-4715-bd8d-6423534b0201.webp",
+          "title": "柳影里的游人",
+          "alt": "金色的垂柳倒映在湖面上，对岸有人坐在树下休息，前景是一道木桩和绳索的栏杆。",
+          "location": "",
+          "note": "再晚一点，树叶和人都被夕阳收进了同一幅画里。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-11-06 16:57:25",
+            "focalLength": 50,
+            "aperture": 5,
+            "exposureTime": 0.0025,
+            "iso": 800,
+            "width": 1372,
+            "height": 2438,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-11-06 16:57:25",
+          "exported": "1372×2438",
+          "specs": [],
+          "thumb": ""
         }
       ]
     },
@@ -1100,6 +1156,75 @@ window.YEARBOOK = {
           "lens": "TTARTISAN 56mmF1.8Z",
           "captured": "2026-11-12 15:19:19",
           "exported": "3039×4558"
+        }
+      ]
+    },
+    {
+      "id": "autumn-details",
+      "date": "11.12",
+      "archiveNote": "",
+      "kicker": "深秋 · 草木",
+      "title": "秋日的细部",
+      "accent": "#8f7a45",
+      "story": [
+        "同一天的午后，镜头从松枝移向脚边：石缝里的苔藓，和枝头尚未落下的悬铃木果球。"
+      ],
+      "photos": [
+        {
+          "id": "p37",
+          "src": "/img/yearbook-fbe17a84-a47f-4023-a46c-c6d334423cd3.webp",
+          "title": "石缝里的苔藓",
+          "alt": "石缝里长着一片翠绿的苔藓，细长的孢子体在逆光里闪着金光。",
+          "location": "",
+          "note": "苔藓从石缝里探出头，细小的孢子囊举着光。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "TTARTISAN 56mmF1.8Z",
+            "captured": "2026-11-12 15:23:22",
+            "focalLength": 56,
+            "aperture": 2.2,
+            "exposureTime": 0.002,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "TTARTISAN 56mmF1.8Z",
+          "captured": "2026-11-12 15:23:22",
+          "exported": "2508×1672",
+          "specs": [],
+          "thumb": ""
+        },
+        {
+          "id": "p38",
+          "src": "/img/yearbook-1af72256-e6f8-487a-8bbe-7a23de8cc653.webp",
+          "title": "悬铃木的果球",
+          "alt": "秋天的悬铃木枝叶间垂下一颗黄褐色的球形果序，阳光从叶背透过来。",
+          "location": "",
+          "note": "叶子开始卷边，果球还牢牢挂在枝头。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "TTARTISAN 56mmF1.8Z",
+            "captured": "2026-11-12 15:54:20",
+            "focalLength": 56,
+            "aperture": 1.8,
+            "exposureTime": 0.000625,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "TTARTISAN 56mmF1.8Z",
+          "captured": "2026-11-12 15:54:20",
+          "exported": "2508×1672",
+          "specs": [],
+          "thumb": ""
         }
       ]
     },
