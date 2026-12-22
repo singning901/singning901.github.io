@@ -1520,6 +1520,75 @@ window.YEARBOOK = {
           "exported": "4880×3254"
         }
       ]
+    },
+    {
+      "id": "hoopoe",
+      "date": "12.22",
+      "archiveNote": "",
+      "kicker": "冬至 · 草地",
+      "title": "草地上的戴胜",
+      "accent": "#ae8358",
+      "story": [
+        "冬至的中午，草地晒得松软。一只戴胜低着头，把细长的嘴探进草根间；过了一会儿又直起身，羽冠在风里张成了小扇子。"
+      ],
+      "photos": [
+        {
+          "id": "p43",
+          "src": "/img/yearbook-70f8a899-301b-48cc-8809-cef9ea87e5f8.webp",
+          "title": "低头觅食",
+          "alt": "一只戴胜在枯黄的草地上低头觅食，细长的嘴探进草根间，羽冠竖起，翅背黑白相间。",
+          "location": "",
+          "note": "细长的嘴探进草丛，一啄一啄。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-12-22 12:13:38",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.003125,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-12-22 12:13:38",
+          "exported": "2508×1672",
+          "specs": [],
+          "thumb": ""
+        },
+        {
+          "id": "p44",
+          "src": "/img/yearbook-2be2a3ba-a044-46d4-aa52-d9d941f1ace5.webp",
+          "title": "草地上的戴胜",
+          "alt": "一只戴胜站在枯草地上，头顶羽冠展开，长而向下弯的嘴和黑白相间的翅膀清晰可见。",
+          "location": "",
+          "note": "它抬起头，羽冠像一把小扇子。",
+          "exif": {
+            "make": "NIKON CORPORATION",
+            "model": "NIKON Z 30",
+            "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+            "captured": "2026-12-22 12:14:02",
+            "focalLength": 250,
+            "aperture": 6.3,
+            "exposureTime": 0.003125,
+            "iso": 100,
+            "width": 2508,
+            "height": 1672,
+            "orientation": 1
+          },
+          "publishGps": false,
+          "camera": "NIKON CORPORATION NIKON Z 30",
+          "lens": "NIKKOR Z DX 50-250mm f/4.5-6.3 VR",
+          "captured": "2026-12-22 12:14:02",
+          "exported": "2508×1672",
+          "specs": [],
+          "thumb": ""
+        }
+      ]
     }
   ]
 };
