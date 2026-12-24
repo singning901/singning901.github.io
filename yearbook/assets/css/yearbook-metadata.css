@@ -1,6 +1,7 @@
 /* Full photographic metadata inside the lightbox disclosure. The body caption
    uses the same compact dl structure, styled in yearbook.css. */
-.yb-lightbox__metadata { margin-top: 18px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.yb-lightbox__metadata { margin-top: 6px; }
+.yb-lightbox__metadata[open] { margin-bottom: 14px; }
 .yb-lightbox__metadata summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--yb-gold); cursor: pointer; list-style: none; font: 500 .72rem/1.5 var(--font-mono); letter-spacing: .1em; }
 .yb-lightbox__metadata summary::-webkit-details-marker { display: none; }
 .yb-lightbox__metadata summary::after { content: '+'; font-size: 1rem; }

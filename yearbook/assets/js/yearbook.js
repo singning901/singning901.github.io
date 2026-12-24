@@ -11,10 +11,13 @@
   }
 
   const root = document.documentElement;
+  const display = window.YEARBOOK?.meta?.display || {};
   const toneToggle = byId('tone-toggle');
   const toneKey = 'liubai-yearbook-tone';
   function storedTone() {
-    try { return localStorage.getItem(toneKey) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+    let value = display.tone;
+    try { value = localStorage.getItem(toneKey) ?? value; } catch {}
+    return value === 'light' ? 'light' : 'dark';
   }
   let tone = storedTone();
   function syncTone() {
@@ -233,6 +236,21 @@
 
   const numbered = (number) => String(number).padStart(2, '0');
 
+  // Decorative crops follow the chosen chapters when the album is edited.
+  document.querySelectorAll('[data-plate]').forEach(plate => {
+    const selected = plate.classList.contains('yb-prologue__mast') ? display.intro : display.end;
+    const chapter = chapters.find(c => c.anchor === 'chapter-' + (selected ?? plate.dataset.plate));
+    const photo = chapter?.photos.find(p => text(p.src)) || meta.cover;
+    if (!text(photo?.src)) return;
+    const image = create('img', 'yb-plate__image');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.src = photo.src;
+    plate.prepend(image);
+  });
+
   function renderCover(cover) {
     const media = byId('cover-media');
     const caption = byId('cover-title');
@@ -296,6 +314,11 @@
       picture.append(mobile);
     }
     picture.append(image);
+    const miniature = create('img', 'yb-cover__mini');
+    miniature.alt = '';
+    miniature.src = text(cover.thumb) || source;
+    miniature.addEventListener('error', () => miniature.remove(), { once: true });
+    caption.closest('.yb-cover__caption').prepend(miniature);
     image.addEventListener('load', () => { delete media.dataset.empty; }, { once: true });
     image.addEventListener('error', () => {
       const mobile = picture.querySelector('source');
@@ -317,17 +340,53 @@
   const stage = byId('lightbox-stage');
   const previous = byId('lightbox-prev');
   const next = byId('lightbox-next');
+  const thumbnails = create('div', 'yb-lightbox__strip');
+  previous.before(thumbnails);
   let currentSet = [];
   let activeIndex = 0;
   let returnFocus = null;
 
+  function syncThumbnails() {
+    if (display.strip === 'off') return;
+    if (!thumbnails.children.length && currentSet.length > 1) {
+      currentSet.forEach((photo, index) => {
+        const item = create('button');
+        item.type = 'button';
+        const preview = create('img');
+        preview.alt = photo.title;
+        preview.decoding = 'async';
+        preview.src = text(photo.thumb) || photo.src;
+        item.append(preview);
+        item.addEventListener('click', () => stepPhoto(index - activeIndex));
+        thumbnails.append(item);
+      });
+    }
+    if (thumbnails.children.length) {
+      thumbnails.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      const selected = thumbnails.children[activeIndex];
+      selected.setAttribute('aria-current', 'true');
+      thumbnails.scrollLeft = selected.offsetLeft - (thumbnails.clientWidth - selected.offsetWidth) / 2;
+    }
+  }
+
   function showPhoto(step = 0) {
     const photo = currentSet[activeIndex];
+    const outgoing = step && document.body.dataset.ybMotion === 'on'
+      ? stage.querySelector('img:not([hidden], .is-leaving)') : null;
     const image = create('img');
+    image.draggable = false;
     image.dataset.ybSlide = step < 0 ? 'prev' : step > 0 ? 'next' : 'first';
     const status = create('span', '', '照片加载中');
     status.setAttribute('role', 'status');
-    stage.replaceChildren(status, image);
+    if (outgoing) {
+      outgoing.setAttribute('aria-hidden', 'true');
+      outgoing.dataset.ybSlide = image.dataset.ybSlide;
+      outgoing.classList.add('is-leaving');
+      outgoing.addEventListener('animationend', () => outgoing.remove(), { once: true });
+      stage.replaceChildren(outgoing, status, image);
+    } else {
+      stage.replaceChildren(status, image);
+    }
     image.hidden = true;
     image.alt = text(photo.alt) || photo.title;
     image.decoding = 'async';
@@ -355,13 +414,29 @@
   }
 
   function stepPhoto(step) {
-    if (!dialog.open || currentSet.length < 2) return;
+    if (!step || !dialog.open || currentSet.length < 2) return;
     activeIndex = (activeIndex + step + currentSet.length) % currentSet.length;
     showPhoto(step);
+    syncThumbnails();
   }
 
   previous.addEventListener('click', () => stepPhoto(-1));
   next.addEventListener('click', () => stepPhoto(1));
+  let swipe = null;
+  stage.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || currentSet.length < 2) return;
+    stage.setPointerCapture(event.pointerId);
+    swipe = { x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener('lostpointercapture', () => { swipe = null; });
+  stage.addEventListener('pointerup', event => {
+    if (!swipe || !event.isPrimary) return;
+    const dx = event.clientX - swipe.x;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(event.clientY - swipe.y) * 1.5) {
+      stepPhoto(dx < 0 ? 1 : -1);
+    }
+    swipe = null;
+  });
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
@@ -373,7 +448,9 @@
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     stage.replaceChildren();
+    thumbnails.replaceChildren();
     returnFocus?.focus({ preventScroll: true });
     returnFocus = null;
   });
@@ -387,10 +464,9 @@
     const figure = create('figure', 'yb-photo');
     const portrait = isPortrait(photo);
     if (portrait) figure.classList.add('yb-photo--portrait');
-    if (layout.lead) figure.classList.add('yb-photo--lead', 'yb-photo--wide');
+    if (layout.lead) figure.classList.add('yb-photo--lead');
     if (layout.solo) figure.classList.add('yb-photo--solo');
-    if (layout.solo && !portrait) figure.classList.add('yb-photo--wide');
-    if (layout.flip) figure.classList.add('yb-photo--flip');
+    if (layout.share) figure.style.setProperty('--share', layout.share);
 
     const hasSource = Boolean(text(photo.src));
     const media = create(hasSource ? 'button' : 'div', 'yb-photo__media yb-placeholder');
@@ -402,6 +478,9 @@
       media.dataset.empty = '照片加载中';
       const image = create('img');
       const thumb = text(photo.thumb);
+      if (photo.exif?.width > 0 && photo.exif?.height > 0) {
+        media.style.aspectRatio = `${photo.exif.width} / ${photo.exif.height}`;
+      }
       image.alt = text(photo.alt) || photo.title;
       image.loading = 'lazy';
       image.decoding = 'async';
@@ -423,8 +502,10 @@
         currentSet = viewable;
         activeIndex = viewable.indexOf(photo);
         returnFocus = media;
+        thumbnails.replaceChildren();
         showPhoto();
         dialog.showModal();
+        syncThumbnails();
       });
     } else {
       media.dataset.empty = '待补照片';
@@ -491,11 +572,24 @@
 
   if (!chapters.length) return;
 
+  function photoAspect({ exif }) {
+    return exif?.width > 0 && exif?.height > 0 ? exif.width / exif.height : 1.5;
+  }
+
   const content = document.createDocumentFragment();
   const totalLabel = numbered(chapters.length);
+  let spreadCount = 0;
 
   chapters.forEach((chapter, chapterIndex) => {
     const section = create('article', 'yb-chapter');
+    const storyLength = chapter.storyLines.join('').length;
+    if (display.layout !== 'stack' && chapter.photos.length === 1 && storyLength <= 340) {
+      section.classList.add('yb-chapter--spread');
+      if (spreadCount++ % 2) section.classList.add('yb-chapter--reverse');
+      if (isPortrait(chapter.photos[0])) section.classList.add('yb-chapter--upright');
+    } else if (storyLength > 420) {
+      section.classList.add('yb-chapter--essay');
+    }
     const chapterTitle = text(chapter.title) || '未命名章节';
     section.id = chapter.anchor;
     section.tabIndex = -1;
@@ -532,10 +626,16 @@
       const gallery = create('div', 'yb-chapter__gallery' + (solo ? ' yb-chapter__gallery--solo' : lead ? ' yb-chapter__gallery--feature' : ' yb-chapter__gallery--pair'));
       const viewable = photos.filter((photo) => photo.src);
       photos.forEach((photo, index) => {
-        const portrait = isPortrait(photo);
-        // Adjacent portrait chapters alternate sides so the whitespace stays part of the rhythm.
-        const flip = solo && portrait && chapterIndex % 2 === 0;
-        gallery.append(renderPhoto(photo, viewable, index, { lead: lead && index === 0, solo, flip }));
+        // Give adjacent portrait and landscape prints the same displayed height.
+        const first = lead && index === 0;
+        let share;
+        if (!solo && !first) {
+          const pairIndex = index - (lead ? 1 : 0);
+          const partner = photos[index + (pairIndex % 2 ? -1 : 1)];
+          const aspect = photoAspect(photo);
+          share = Math.min(.73, Math.max(.27, aspect / (aspect + photoAspect(partner))));
+        }
+        gallery.append(renderPhoto(photo, viewable, index, { lead: first, solo, share }));
       });
       section.append(gallery);
     } else {
@@ -546,14 +646,30 @@
   output.replaceChildren(content);
 
   // A quiet chapter index on the right; it disappears on narrow screens.
-  if (chapters.length > 1) {
+  if (display.pager !== 'off' && chapters.length > 1) {
     const pager = create('nav', 'yb-pager');
+    pager.style.setProperty('--chapter-count', chapters.length);
     pager.setAttribute('aria-label', '章节快速导航');
     const pagerLinks = chapters.map((chapter) => {
       const link = create('a');
       link.href = `#${chapter.anchor}`;
       link.setAttribute('aria-label', `${text(chapter.date)} ${text(chapter.title) || '未命名章节'}`.trim());
-      link.append(create('span', '', text(chapter.date)));
+      const label = create('span', '', text(chapter.date));
+      const first = chapter.photos.find(p => text(p.src));
+      if (first) {
+        // Do not pull the full archive into a navigation-only preview.
+        const preview = create('img');
+        preview.alt = '';
+        preview.decoding = 'async';
+        const load = () => {
+          if (!preview.hasAttribute('src')) preview.src = text(first.thumb) || first.src;
+        };
+        link.addEventListener('pointerenter', load, { once: true });
+        link.addEventListener('focus', load, { once: true });
+        preview.addEventListener('error', () => preview.remove(), { once: true });
+        label.prepend(preview);
+      }
+      link.append(label);
       pager.append(link);
       return link;
     });

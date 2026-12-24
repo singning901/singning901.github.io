@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  // A small native-CSS3D island; the archive and photographs work without it.
+  // Shared motion preferences and visibility for the cover, reel and prints.
   const body = document.querySelector('body.yb');
   const cover = document.getElementById('cover-media');
-  const scene = cover?.querySelector('.yb-lab-scene');
+  const scene = cover?.querySelector('picture');
   const toggle = document.getElementById('motion-toggle');
   if (!body || !toggle) return;
 
@@ -18,17 +18,19 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const key = 'liubai-yearbook-motion';
-  let requested = true;
-  let coverVisible = !('IntersectionObserver' in window);
+  function motionPreference() {
+    const fallback = window.YEARBOOK?.meta?.display?.motion;
+    try { return (localStorage.getItem(key) ?? fallback) !== 'off'; } catch { return fallback !== 'off'; }
+  }
+  let requested = motionPreference();
+  const canObserve = 'IntersectionObserver' in window;
+  let coverVisible = !canObserve;
   let frame = 0;
   let pending = null;
   const tilted = new Set();
-  const bound = new WeakSet();
-  const visible = new WeakMap();
   const revealing = new Set();
   let coverExposed = false;
   let coverWatcher;
-  try { requested = localStorage.getItem(key) !== 'off'; } catch {}
 
   function enabled() { return requested && !reduce.matches; }
   function reveal(element) {
@@ -40,7 +42,7 @@
     if (revealing.delete(element)) element.removeAttribute('data-yb-reveal');
   }
   body.addEventListener('animationend', (event) => {
-    if (!event.pseudoElement || event.animationName === 'lab-calibrate') finishReveal(event.target);
+    if (!event.pseudoElement) finishReveal(event.target);
   });
   function developCover() {
     if (!cover || !coverVisible || coverExposed || cover.hasAttribute('data-empty')) return;
@@ -57,6 +59,7 @@
     for (const element of tilted) {
       element.style.removeProperty('--lab-photo-x');
       element.style.removeProperty('--lab-photo-y');
+      element.style.removeProperty('--lab-glare-x');
     }
     tilted.clear();
   }
@@ -65,6 +68,7 @@
     body.dataset.ybMotion = on ? 'on' : 'off';
     body.dataset.ybVisible = String(!document.hidden);
     body.dataset.ybRunning = String(on && !document.hidden && coverVisible);
+    body.classList.toggle('is-on-cover', canObserve && coverVisible);
     toggle.setAttribute('aria-pressed', String(on));
     toggle.querySelector('.yb-motion__state').textContent = on ? '开' : '关';
     toggle.disabled = reduce.matches;
@@ -82,7 +86,7 @@
   });
   addEventListener('storage', (event) => {
     if (event.key !== key && event.key !== null) return;
-    try { requested = localStorage.getItem(key) !== 'off'; } catch {}
+    requested = motionPreference();
     sync();
   });
   document.addEventListener('visibilitychange', sync);
@@ -90,33 +94,23 @@
   reduce.addEventListener('change', sync);
   fine.addEventListener('change', sync);
 
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      visible.set(entry.target, entry.isIntersecting);
-      if (entry.target === cover) {
-        coverVisible = entry.isIntersecting;
-        if (!coverVisible) {
-          scene?.style.removeProperty('--lab-tilt-x');
-          scene?.style.removeProperty('--lab-tilt-y');
-        }
-        sync();
-      }
-    }
-  }, { threshold: 0.05 }) : null;
+  if (cover && canObserve) {
+    const observer = new IntersectionObserver(([entry]) => {
+      coverVisible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(cover);
+  }
 
   function bindTilt(element, isCover = false) {
-    if (bound.has(element)) return;
-    bound.add(element);
-    visible.set(element, true);
-    observer?.observe(element);
     const target = isCover ? scene : element;
     if (!target) return;
     const xKey = isCover ? '--lab-tilt-x' : '--lab-photo-x';
     const yKey = isCover ? '--lab-tilt-y' : '--lab-photo-y';
+    const scale = isCover ? .85 : element.closest('.yb-photo--lead, .yb-photo--solo') ? 1.75 : 3.5;
     element.addEventListener('pointermove', (event) => {
-      if (!enabled() || document.hidden || !fine.matches || event.pointerType === 'touch' || !visible.get(element)) return;
+      if (!enabled() || document.hidden || !fine.matches || event.pointerType === 'touch') return;
       const rect = element.getBoundingClientRect();
-      const scale = isCover ? 9 : 0.8;
       pending = {
         target, xKey, yKey,
         x: Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1)) * -scale,
@@ -129,6 +123,7 @@
         const point = pending;
         point.target.style.setProperty(point.xKey, `${point.x.toFixed(2)}deg`);
         point.target.style.setProperty(point.yKey, `${point.y.toFixed(2)}deg`);
+        if (point.target !== scene) point.target.style.setProperty('--lab-glare-x', `${(point.y * 9).toFixed(1)}%`);
         pending = null;
       });
     }, { passive: true });
@@ -136,17 +131,15 @@
       if (pending?.target === target) pending = null;
       target.style.removeProperty(xKey);
       target.style.removeProperty(yKey);
+      target.style.removeProperty('--lab-glare-x');
       tilted.delete(target);
     });
   }
-  if (cover) bindTilt(cover, true);
-  function bindPhotos() {
-    document.querySelectorAll('.yb-photo__open').forEach((element) => bindTilt(element));
-  }
-  bindPhotos();
+  if (cover) bindTilt(cover.parentElement, true);
+  document.querySelectorAll('.yb-photo__open').forEach(element => bindTilt(element));
   // The archive renders synchronously before this deferred script. Nothing is hidden
   // while waiting for the observer, including when following a chapter deep link.
-  if ('IntersectionObserver' in window) {
+  if (canObserve) {
     const entrance = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -154,7 +147,7 @@
         reveal(entry.target);
       }
     }, { rootMargin: '-60px 0px -8% 0px', threshold: 0.05 });
-    document.querySelectorAll('.yb-chapter__head, .yb-photo').forEach((element) => entrance.observe(element));
+    document.querySelectorAll('.yb-chapter__head, .yb-photo, .yb-stats, .yb-colophon__mast').forEach(element => entrance.observe(element));
   }
   if (cover?.hasAttribute('data-empty')) {
     coverWatcher = new MutationObserver(developCover);
