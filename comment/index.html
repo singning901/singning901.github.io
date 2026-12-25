@@ -39,6 +39,7 @@
     if (q && /^(dawn|day|dusk|night)$/.test(q)) { part = q; forced = true; }
   } catch (e) {}
   d.setAttribute('data-daypart', part);
+
   if (forced) d.setAttribute('data-forced', '1');
 
 })();

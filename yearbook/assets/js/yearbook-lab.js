@@ -32,8 +32,6 @@
   let pending = null;
   const tilted = new Set();
   const revealing = new Set();
-  let coverExposed = false;
-  let coverWatcher;
 
   function enabled() { return requested && !reduce.matches; }
   function reveal(element) {
@@ -47,12 +45,6 @@
   body.addEventListener('animationend', (event) => {
     if (!event.pseudoElement) finishReveal(event.target);
   });
-  function developCover() {
-    if (!cover || !coverVisible || coverExposed || cover.hasAttribute('data-empty')) return;
-    coverExposed = true;
-    coverWatcher?.disconnect();
-    reveal(cover.querySelector('picture'));
-  }
   function resetTilts() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
@@ -79,7 +71,6 @@
     toggle.setAttribute('aria-label', reduce.matches ? '动态效果（系统已开启减少动态效果）' : on ? '关闭动态效果' : '开启动效');
     if (!on || document.hidden) revealing.forEach(finishReveal);
     if (!on || document.hidden || !fine.matches) resetTilts();
-    if (on && !document.hidden) developCover();
   }
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
@@ -152,10 +143,5 @@
     }, { rootMargin: '-60px 0px -8% 0px', threshold: 0.05 });
     document.querySelectorAll('.yb-chapter__head, .yb-photo, .yb-stats, .yb-colophon__mast').forEach(element => entrance.observe(element));
   }
-  if (cover?.hasAttribute('data-empty')) {
-    coverWatcher = new MutationObserver(developCover);
-    coverWatcher.observe(cover, { attributes: true, attributeFilter: ['data-empty'] });
-  }
   sync();
-  if (!location.hash) document.querySelectorAll('.yb-cover__mast > *').forEach(reveal);
 })();

@@ -235,6 +235,19 @@
   if (colophonCopy) colophonCopy.textContent = `© ${year} Singning901`;
 
   const numbered = (number) => String(number).padStart(2, '0');
+  const compact = matchMedia('(max-width: 600px)').matches || navigator.connection?.saveData;
+  function previewUrl(src, width = 400) {
+    return /^\/img\/yearbook-[a-f0-9-]+\.webp$/i.test(src)
+      ? '/previews/' + width + '/' + src.slice(5) : src;
+  }
+  function smallImage(image, src, width) {
+    const url = previewUrl(src, width);
+    image.addEventListener('error', () => {
+      if (image.getAttribute('src') !== src) image.src = src;
+      else image.remove();
+    });
+    image.src = url;
+  }
 
   // Decorative crops follow the chosen chapters when the album is edited.
   document.querySelectorAll('[data-plate]').forEach(plate => {
@@ -246,8 +259,7 @@
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
-    image.addEventListener('error', () => image.remove(), { once: true });
-    image.src = photo.src;
+    smallImage(image, photo.src, 840);
     plate.prepend(image);
   });
 
@@ -267,7 +279,7 @@
     caption.textContent = text(cover?.title) || (source ? '年度封面' : '年度封面待选');
     detail.textContent = `COVER / ${year}`;
     if (ambient) {
-      if (source) ambient.style.setProperty('--yb-ambient-image', `url("${source}")`);
+      if (source) ambient.style.setProperty('--yb-ambient-image', `url("${previewUrl(source, 400)}")`);
       else ambient.style.removeProperty('--yb-ambient-image');
     }
     if (!source) {
@@ -316,14 +328,40 @@
     picture.append(image);
     const miniature = create('img', 'yb-cover__mini');
     miniature.alt = '';
-    miniature.src = text(cover.thumb) || source;
-    miniature.addEventListener('error', () => miniature.remove(), { once: true });
+    smallImage(miniature, text(cover.thumb) || source);
+    // Reuse the small cover already requested by the ambient background.
+    if (previewUrl(source) !== source) {
+      const art = media.querySelector('.yb-cover__art');
+      if (art) {
+        art.style.background = 'center / cover url("' + previewUrl(source) + '")';
+        art.style.filter = 'blur(8px)';
+      }
+    }
     caption.closest('.yb-cover__caption').prepend(miniature);
+    image.dataset.original = source;
+    const coverPreview = previewUrl(source, 1400);
+    if (coverPreview !== source) {
+      image.sizes = '(max-width: 1400px) 100vw, 1400px';
+      image.srcset = previewUrl(source,840) + ' 840w' +
+        (compact ? '' : ', ' + coverPreview + ' 1400w, ' + previewUrl(source,2000) + ' 2000w');
+    }
     image.addEventListener('load', () => { delete media.dataset.empty; }, { once: true });
     image.addEventListener('error', () => {
       const mobile = picture.querySelector('source');
-      if (mobile) {
+      if (mobile && image.currentSrc === new URL(cover.mobileSrc, document.baseURI).href) {
         mobile.remove();
+        return;
+      }
+      if (image.srcset) {
+        const smaller = previewUrl(source,840);
+        const triedSmall = image.currentSrc === new URL(smaller, document.baseURI).href;
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
+        image.src = triedSmall ? source : smaller;
+        return;
+      }
+      if (image.getAttribute('src') !== image.dataset.original) {
+        image.src = image.dataset.original;
         return;
       }
       picture.remove();
@@ -331,7 +369,7 @@
       caption.textContent = '年度封面暂不可读';
     });
     media.dataset.empty = '封面加载中';
-    image.src = cover.src;
+    image.src = coverPreview !== source ? coverPreview : source;
     media.append(picture);
   }
   renderCover(meta.cover);
@@ -355,7 +393,7 @@
         const preview = create('img');
         preview.alt = photo.title;
         preview.decoding = 'async';
-        preview.src = text(photo.thumb) || photo.src;
+        smallImage(preview, text(photo.thumb) || photo.src);
         item.append(preview);
         item.addEventListener('click', () => stepPhoto(index - activeIndex));
         thumbnails.append(item);
@@ -372,12 +410,23 @@
   function showPhoto(step = 0) {
     const photo = currentSet[activeIndex];
     const outgoing = step && document.body.dataset.ybMotion === 'on'
-      ? stage.querySelector('img:not([hidden], .is-leaving)') : null;
+      ? stage.querySelector(':scope > img:not([hidden], .is-leaving)') : null;
     const image = create('img');
     image.draggable = false;
     image.dataset.ybSlide = step < 0 ? 'prev' : step > 0 ? 'next' : 'first';
     const status = create('span', '', '照片加载中');
     status.setAttribute('role', 'status');
+    // Keep the already decoded gallery image visible until the larger file arrives.
+    const print = !step && returnFocus?.querySelector('img');
+    if (print?.naturalWidth && print.currentSrc) {
+      const copy = create('img');
+      copy.alt = '';
+      copy.src = print.currentSrc;
+      status.setAttribute('aria-label', status.textContent);
+      status.replaceChildren(copy);
+      status.style.cssText = 'width:100%;height:100%;display:grid;place-items:center;min-height:0';
+      copy.style.cssText = 'width:100%;height:100%;min-height:0;object-fit:contain;animation:none;box-shadow:none';
+    }
     if (outgoing) {
       outgoing.setAttribute('aria-hidden', 'true');
       outgoing.dataset.ybSlide = image.dataset.ybSlide;
@@ -390,6 +439,13 @@
     image.hidden = true;
     image.alt = text(photo.alt) || photo.title;
     image.decoding = 'async';
+    image.fetchPriority = 'high';
+    image.dataset.original = photo.src;
+    const lightboxPreview = previewUrl(photo.src, 1400);
+    if (lightboxPreview !== photo.src) {
+      image.sizes = '(max-width: 1100px) 100vw, 1100px';
+      image.srcset = previewUrl(photo.src,840) + ' 840w, ' + lightboxPreview + ' 1400w, ' + previewUrl(photo.src, 2000) + ' 2000w';
+    }
     image.addEventListener('load', () => {
       status.remove();
       image.hidden = false;
@@ -407,8 +463,17 @@
       image.style.setProperty('--print-turn', (dx > 0 ? -19 : 19) + 'deg');
       image.classList.add('is-lifting');
     }, { once: true });
-    image.addEventListener('error', () => { image.remove(); status.textContent = '此照片暂不可读'; }, { once: true });
-    image.src = photo.src;
+    image.addEventListener('error', () => {
+      if (image.srcset) {
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
+        image.src = image.dataset.original;
+        return;
+      }
+      image.remove();
+      status.textContent = '此照片暂不可读';
+    });
+    image.src = lightboxPreview !== photo.src ? lightboxPreview : photo.src;
 
     byId('lightbox-title').textContent = photo.title;
     byId('lightbox-location').textContent = text(photo.location);
@@ -493,18 +558,32 @@
       media.setAttribute('aria-haspopup', 'dialog');
       media.dataset.empty = '照片加载中';
       const image = create('img');
-      const thumb = text(photo.thumb);
+      const thumb = text(photo.thumb) || previewUrl(photo.src,840);
+      const film = text(photo.thumb) || previewUrl(photo.src);
+      image.dataset.film = film;
+      image.dataset.original = photo.src;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+      if (!text(photo.thumb) && thumb !== photo.src) {
+        const wide = Boolean(layout.lead || (layout.solo && !portrait));
+        image.sizes = wide
+          ? 'auto, (max-width: 960px) 92vw, 1260px'
+          : 'auto, (max-width: 960px) 92vw, (max-width: 1320px) 46vw, 620px';
+        // Keep 2000px downloads for the viewer, even on high-DPI displays.
+        image.srcset = film + ' 400w, ' + thumb + ' 840w' +
+          (compact ? '' : ', ' + previewUrl(photo.src,1400) + ' 1400w');
+      }
       if (photo.exif?.width > 0 && photo.exif?.height > 0) {
         media.style.aspectRatio = `${photo.exif.width} / ${photo.exif.height}`;
       }
       image.alt = text(photo.alt) || photo.title;
-      image.loading = 'lazy';
-      image.decoding = 'async';
       image.addEventListener('load', () => { delete media.dataset.empty; }, { once: true });
       let tryingThumb = Boolean(thumb && thumb !== photo.src);
       image.addEventListener('error', () => {
         if (tryingThumb) {
           tryingThumb = false;
+          image.removeAttribute('srcset');
           image.src = photo.src;
         } else {
           image.remove();
@@ -678,11 +757,10 @@
         preview.alt = '';
         preview.decoding = 'async';
         const load = () => {
-          if (!preview.hasAttribute('src')) preview.src = text(first.thumb) || first.src;
+          if (!preview.hasAttribute('src')) smallImage(preview, text(first.thumb) || first.src);
         };
         link.addEventListener('pointerenter', load, { once: true });
         link.addEventListener('focus', load, { once: true });
-        preview.addEventListener('error', () => preview.remove(), { once: true });
         label.prepend(preview);
       }
       link.append(label);

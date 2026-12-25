@@ -211,3 +211,5 @@ body[data-accent=amber] { --m0:#e2bf93; --m1:#cf9768; --m2:#b87954; --m3:#965e48
   .gateway *,.gateway,.home-projects .proj { animation:none!important; transition:none!important; }
 }
 .sleeping .vista * { animation-play-state:paused; }
+[data-first-hero=night] .hero-img-day,
+[data-first-hero=day] .hero-img-night { background-image:none !important; }

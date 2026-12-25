@@ -239,7 +239,12 @@
           upload(photo);
           redraw();
         };
-        photo.src = entry.image.src;
+        photo.onerror = () => {
+          photo.onerror = null;
+          const fallback = new URL(entry.image.dataset.original, location.href);
+          if (fallback.origin === location.origin && fallback.href !== photo.src) photo.src = fallback.href;
+        };
+        photo.src = entry.image.dataset.film || entry.image.src;
       }
       return tex;
     }
@@ -355,7 +360,10 @@
     link.href = '#' + entry.id;
     link.querySelector('.yb-reel__date').textContent = entry.date;
     link.querySelector('.yb-reel__title').textContent = entry.title;
-    if (!draw) still.src = entry.image.src;
+    if (!draw) {
+      still.onerror = () => { still.onerror = null; still.src = entry.image.dataset.original; };
+      still.src = entry.image.currentSrc || entry.image.src;
+    }
   }
   function select(value, auto = false) {
     if (!auto) manual();

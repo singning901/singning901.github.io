@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/liubai.css?v=a9f35fb4" />
 <link rel="stylesheet" href="/css/monogram.css?v=be9308b4" />
 
-<link rel="stylesheet" href="/css/tide.css?v=513a3515" />
+<link rel="stylesheet" href="/css/tide.css?v=e41f1f68" />
 <link rel="stylesheet" href="/css/workshop.css?v=7b944a11" />
 <link rel="stylesheet" href="/css/miniatures.css?v=9d2dcb03" />
 
@@ -45,6 +45,22 @@
     if (q && /^(dawn|day|dusk|night)$/.test(q)) { part = q; forced = true; }
   } catch (e) {}
   d.setAttribute('data-daypart', part);
+
+  // Delay the alternate background until the first theme change.
+  d.dataset.firstHero = part === 'night' ? 'night' : 'day';
+  var poster = document.createElement('link');
+  poster.rel = 'preload';
+  poster.as = 'image';
+  poster.fetchPriority = 'high';
+  poster.href = part === 'night' ? "/img/chenqianyulizhiyan.webp" : "/img/fulilian.webp";
+  document.head.appendChild(poster);
+  var modeWatch = new MutationObserver(function () {
+    if (d.dataset.firstHero === (d.dataset.daypart === 'night' ? 'night' : 'day')) return;
+    modeWatch.disconnect();
+    delete d.dataset.firstHero;
+  });
+  modeWatch.observe(d, {attributes:true,attributeFilter:['data-daypart']});
+
   if (forced) d.setAttribute('data-forced', '1');
 
   var entry = new URLSearchParams(location.search).get('entry');
@@ -978,23 +994,23 @@
       <div class="prints" aria-hidden="true">
         
           <figure data-place="0" data-caption="你好，青岛">
-            <img src="/img/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp" loading="lazy" decoding="async" alt="">
+            <img src="/previews/840/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
           </figure>
         
           <figure data-place="1" data-caption="滑行线">
-            <img src="/img/yearbook-96c807db-79cd-41c9-a82c-46732a90e8f3.webp" loading="lazy" decoding="async" alt="">
+            <img src="/previews/840/yearbook-96c807db-79cd-41c9-a82c-46732a90e8f3.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
           </figure>
         
           <figure data-place="2" data-caption="路口的晚霞">
-            <img src="/img/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp" loading="lazy" decoding="async" alt="">
+            <img src="/previews/840/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
           </figure>
         
           <figure data-place="3" data-caption="红果间的珠颈斑鸠">
-            <img src="/img/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp" loading="lazy" decoding="async" alt="">
+            <img src="/previews/840/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
           </figure>
         
           <figure data-place="-1" data-caption="檐角">
-            <img src="/img/yearbook-6f91c87b-5e50-4aa4-ba99-d132748c9964.webp" loading="lazy" decoding="async" alt="">
+            <img src="/previews/840/yearbook-6f91c87b-5e50-4aa4-ba99-d132748c9964.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
           </figure>
         
       </div>
@@ -1045,7 +1061,7 @@
   </header>
   <div class="proj proj--machine">
     <div class="proj-media machine">
-      <img src="/n1000/assets/n1000-26.25-600-600-hero.png" alt="N1000 汽轮机整机" loading="lazy">
+      <img src="/previews/840/rotor.webp" alt="N1000 汽轮机整机" loading="lazy" fetchpriority="low">
       <canvas aria-label="旋转的汽轮机转子示意图" role="img" hidden></canvas>
       <div class="media-strip">
         <span class="machine-key">N1000</span>
