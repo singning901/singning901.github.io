@@ -390,7 +390,23 @@
     image.hidden = true;
     image.alt = text(photo.alt) || photo.title;
     image.decoding = 'async';
-    image.addEventListener('load', () => { status.remove(); image.hidden = false; }, { once: true });
+    image.addEventListener('load', () => {
+      status.remove();
+      image.hidden = false;
+      if (!dialog.open || !image.isConnected || step || !returnFocus ||
+          document.body.dataset.ybMotion !== 'on' || display.lift === 'off') return;
+      // Start from the centre of the actual print, including portrait layouts.
+      const from = returnFocus.getBoundingClientRect();
+      const to = image.getBoundingClientRect();
+      if (!to.width || !to.height) return;
+      const dx = from.left + from.width / 2 - to.left - to.width / 2;
+      const dy = from.top + from.height / 2 - to.top - to.height / 2;
+      image.style.setProperty('--print-x', dx + 'px');
+      image.style.setProperty('--print-y', dy + 'px');
+      image.style.setProperty('--print-size', Math.min(1, from.width/to.width, from.height/to.height));
+      image.style.setProperty('--print-turn', (dx > 0 ? -19 : 19) + 'deg');
+      image.classList.add('is-lifting');
+    }, { once: true });
     image.addEventListener('error', () => { image.remove(); status.textContent = '此照片暂不可读'; }, { once: true });
     image.src = photo.src;
 

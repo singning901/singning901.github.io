@@ -140,16 +140,20 @@
       attribute vec3 pos;
       attribute vec2 uv, normal;
       uniform vec2 scale, turn;
-      uniform float time, shift, retreat;
+      uniform float time, shift, retreat, tension;
       varying vec2 st;
       varying vec3 surface;
       void main() {
         float s = uv.x;
         vec3 p = pos;
+        // Tension travels along the film as the sprocket advances a frame.
+        float wave = tension * cos(s * 1.6 + time * 1.8);
+        p.z += wave * (.25 + .12 * uv.y);
+        p.y -= .085 * wave;
         float enter = pow(max(0., 1. - time / 1.3), 3.);
         float yaw = turn.x * .155 + sin(time * .62) * .05 + enter * .38;
         float pitch = turn.y * .095 + sin(time * .84) * .035 - retreat * .42 + enter * .33;
-        float roll = sin(time * .71 + s * .59) * .052 + turn.x * .04 - enter * .23;
+        float roll = sin(time * .71 + s * .59) * .052 + turn.x * .04 - enter * .23 + wave * .12;
         p.xz = mat2(cos(yaw), -sin(yaw), sin(yaw), cos(yaw)) * p.xz;
         p.yz = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * p.yz;
         p.xy = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * p.xy;
@@ -165,7 +169,7 @@
     shader(gl.FRAGMENT_SHADER, `
       precision highp float;
       uniform sampler2D film;
-      uniform float time, pick;
+      uniform float time, pick, tension;
       varying vec2 st;
       varying vec3 surface;
       void main() {
@@ -187,6 +191,8 @@
         vec3 rgb = texel.rgb * light + vec3(.86, .92, 1.) * (glint * .24 + sheen * .15);
         float sweep = s + st.y * .28 - time * 3.4 + 2.65;
         rgb += vec3(1., .90, .74) * .19 * exp(-12. * sweep * sweep);
+        float gleam = s + st.y * .52 + sin(time*1.8);
+        rgb += vec3(1., .86, .66) * tension * .26 * exp(-9. * gleam * gleam);
         rgb += vec3(.075, .112, .16) * (1. - front);
         gl_FragColor = vec4(rgb, texel.a * fade);
       }`);
@@ -204,6 +210,7 @@
     const uniform = name => gl.getUniformLocation(program, name);
     const scale = uniform('scale'), turn = uniform('turn'), time = uniform('time');
     const shift = uniform('shift'), retreat = uniform('retreat'), pick = uniform('pick');
+    const tension = uniform('tension');
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -236,13 +243,14 @@
       }
       return tex;
     }
-    function render(position, seconds, x, y, scroll, size, picking = false) {
+    function render(position, seconds, x, y, scroll, size, flex, picking = false) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(scale, 2 * size / canvas.width, -2 * size / canvas.height);
       gl.uniform2f(turn, x, y);
       gl.uniform1f(time, seconds);
       gl.uniform1f(retreat, scroll);
+      gl.uniform1f(tension, flex);
       // Draw back to front. Keep GPU memory bounded even for a long archive.
       const used = new Set();
       const { distances } = mesh;
@@ -283,6 +291,16 @@
 
   const display = window.YEARBOOK?.meta?.display || {};
   const speed = display.speed === 'slow' ? .6 : display.speed === 'fast' ? 1.5 : 1;
+  const interval = display.advance === 'slow' ? 12000 : 7000;
+  let automatic = display.advance !== 'off';
+  let idle = 0, duration = 285;
+  // Keep a visitor's chosen chapter in place once they use the controls.
+  function manual() {
+    automatic = false;
+    link.setAttribute('aria-live', 'polite');
+  }
+  reel.addEventListener('focusin', manual);
+  reel.addEventListener('pointerdown', manual);
   let target = Math.max(0, entries.findIndex(e => e.id === 'chapter-' + (display.start ?? reel.dataset.start)));
   let position = target, start = target, started = 0;
   let draw, size = 0, ratio = 1, frame = 0, last = 0;
@@ -310,12 +328,22 @@
     else seconds = Math.max(seconds, 2);
     x = moving ? x + (aimX - x) * follow : 0;
     y = moving ? y + (aimY - y) * follow : 0;
-    if (!drag) {
-      const t = moving ? clamp((now - started) / 285, 0, 1) : 1;
-      position = target + (start - target) * (1 - t) ** 3;
-    }
     const scroll = moving ? clamp(scrollY / cover.offsetHeight, 0, 1) : 0;
-    pose = [position, seconds, x, y, scroll, size * ratio];
+    if (moving && automatic && !drag && scroll < .3 && !reel.matches(':hover, :focus-within')) {
+      idle += dt;
+      if (idle >= interval) {
+        idle = 0;
+        select(target + 1, true);
+      }
+    } else idle = 0;
+    let flex = 0;
+    if (!drag) {
+      const t = moving ? clamp((now - started) / duration, 0, 1) : 1;
+      const mix = duration > 300 ? t*t*(3-2*t) : 1-(1-t)**3;
+      position = start + (target - start) * mix;
+      flex = Math.sin(Math.PI*t) * Math.min(1,Math.abs(target-start));
+    }
+    pose = [position, seconds, x, y, scroll, size * ratio, flex];
     draw(...pose);
     if (moving) request();
   }
@@ -329,7 +357,10 @@
     link.querySelector('.yb-reel__title').textContent = entry.title;
     if (!draw) still.src = entry.image.src;
   }
-  function select(value) {
+  function select(value, auto = false) {
+    if (!auto) manual();
+    else link.setAttribute('aria-live','off');
+    duration = auto ? 970 : 285;
     start = position;
     target = value;
     started = performance.now();

@@ -7,6 +7,9 @@
   const scene = cover?.querySelector('picture');
   const toggle = document.getElementById('motion-toggle');
   if (!body || !toggle) return;
+  const display = window.YEARBOOK?.meta?.display || {};
+  body.dataset.ybDevelop = display.develop === 'off' ? 'off' : 'on';
+  body.dataset.ybLift = display.lift === 'off' ? 'off' : 'on';
 
   const head = document.querySelector('.yb-head');
   function syncHeader() { head?.classList.toggle('is-scrolled', scrollY > 48); }

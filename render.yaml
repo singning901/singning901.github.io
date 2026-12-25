@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: singning901
+    runtime: static
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: test -f index.html && test -f yearbook/index.html && test ! -d admin
+    staticPublishPath: .
+    headers:
+      - path: /site-release.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /site-release.json
+        name: Cache-Control
+        value: no-store
