@@ -134,9 +134,54 @@
     const consent = $('[data-yb-publish-gps]', scope); if (consent) consent.checked = false;
   }
 
+  const displays = [
+    ['reel', '封面胶片', [['3d', '3D 胶片'], ['flat', '平面照片']]],
+    ['speed', '胶片漂浮速度', [['normal', '标准'], ['slow', '慢速'], ['fast', '快速']]],
+    ['advance', '3D 胶片自动过片', [['normal', '每 7 秒'], ['slow', '每 12 秒'], ['off', '仅手动']]],
+    ['develop', '照片入场', [['on', '暗房显影'], ['off', '原版淡入']]],
+    ['lift', '打开大图', [['on', '相纸浮起'], ['off', '原版切换']]],
+    ['start', '胶片首帧', 'evening-glow'],
+    ['intro', '卷首横幅', 'cloud-break'],
+    ['end', '卷尾横幅', 'evening-glow'],
+    ['tone', '初始背景', [['dark', '暗色'], ['light', '亮色']]],
+    ['motion', '初始动态效果', [['on', '开'], ['off', '关']]],
+    ['layout', '单张照片与短手记', [['auto', '左右交错'], ['stack', '上下排列']]],
+    ['pager', '桌面章节预览', [['on', '显示'], ['off', '隐藏']]],
+    ['strip', '大图缩略图栏', [['on', '显示'], ['off', '隐藏']]]
+  ];
+  function renderDisplay() {
+    const grid = make('div', 'yb-fields');
+    for (const [key, caption, choices] of displays) {
+      const field = make('div', 'yb-field');
+      const label = make('label', '', caption);
+      const select = make('select');
+      label.htmlFor = select.id = 'yb-display-' + key;
+      select.style.width = '100%';
+      select.dataset.ybDisplay = key;
+      if (typeof choices === 'string') {
+        const fallback = key === 'start' ? '按日期首章' : '年鉴封面';
+        select.add(new Option(fallback, ''));
+        for (const chapter of archive.chapters) {
+          select.add(new Option(chapter.date + ' · ' + chapter.title, chapter.id));
+        }
+        select.value = archive.meta.display?.[key] ?? choices;
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+      } else {
+        for (const [value, name] of choices) select.add(new Option(name, value));
+        select.value = archive.meta.display?.[key] ?? choices[0][0];
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+      }
+      field.append(label, select);
+      grid.append(field);
+    }
+    $('#yb-display').replaceChildren(grid);
+  }
+
   function collect() {
     if (!archive) throw new Error('年鉴还没有载入。');
     const data = structuredClone(archive);
+    data.meta.display = { ...data.meta.display };
+    for (const select of $$('[data-yb-display]')) data.meta.display[select.dataset.ybDisplay] = select.value;
     data.meta.cn = $('#yb-cn').value;
     data.meta.en = $('#yb-en').value;
     data.meta.year = Number($('#yb-year').value);
@@ -218,7 +263,7 @@
     return section;
   }
   function refreshControls() {
-    $$('button, input, textarea', $('#p-yearbook')).forEach((el) => { el.dataset.ybEditControl = ''; });
+    $$('button, input, textarea, select', $('#p-yearbook')).forEach((el) => { el.dataset.ybEditControl = ''; });
     updateButtons();
   }
   function updateButtons() {
@@ -229,6 +274,7 @@
     $('#yb-preview').disabled = busy;
   }
   function render() {
+    renderDisplay();
     $('#yb-cn').value = archive.meta.cn || '';
     $('#yb-en').value = archive.meta.en || '';
     $('#yb-year').value = archive.meta.year;
@@ -278,6 +324,7 @@
       if (!response.ok) await apiError(response);
       const result = await response.json();
       archive = result.data || data; revision = result.revision;
+      renderDisplay();
       status('年鉴已保存。刷新本地预览即可检查，不会发布。');
     } catch (error) {
       status(error.message + (error.status === 409 ? ' 请先备份当前输入，再点「重新载入」查看外部修改。' : ''), true);
@@ -403,6 +450,12 @@
     finally { uploadTarget = null; busy = false; refreshControls(); input.value = ''; }
   }
   async function init() {
+    const settings = make('fieldset', 'yb-copy');
+    const controls = make('div');
+    controls.id = 'yb-display';
+    settings.append(make('legend', '', '外观与动效'), controls,
+      make('p', 'hint', '首帧和横幅取所选章节的第一张照片，新增章节保存后可选。亮暗和动效优先遵循访客已选偏好，系统减少动态效果时关闭动画。'));
+    $('#yb-cover').closest('fieldset').before(settings);
     const picker = make('input');
     picker.type = 'file'; picker.accept = 'image/*'; picker.id = 'yb-image-file'; picker.hidden = true;
     $('#p-yearbook').append(picker);

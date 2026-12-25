@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "./",
+  "headers": [{
+    "source": "/site-release.json",
+    "headers": [
+      { "key": "Access-Control-Allow-Origin", "value": "*" },
+      { "key": "Cache-Control", "value": "no-store" }
+    ]
+  }],
+  "caches": [
+    { "source": "/site-release.json", "cacheTtl": 0 }
+  ]
+}

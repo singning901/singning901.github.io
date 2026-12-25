@@ -150,6 +150,24 @@
     header nav button{min-height:36px;padding-inline:9px}
     #p-yearbook .yb-body{padding:14px}
   }
+  .scene-editor{display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:24px;margin-top:14px}
+  .scene-bar{display:flex;gap:8px;flex-wrap:wrap}
+  .scene-bar select{flex:1;width:auto;min-width:85px}
+  .scene-screen{position:relative;overflow:hidden;margin-top:12px;aspect-ratio:16/10;display:grid;place-items:center;background:var(--paper-2);color:var(--ink-2)}
+  #scene-frame{position:absolute;inset:0;border:none;width:1280px;height:800px;transform-origin:top left}
+  #scene-fields label{display:grid;grid-template-columns:1fr 144px;gap:10px;align-items:center;letter-spacing:.035em;font:13px var(--sans);color:var(--ink-2);margin:0 0 7px}
+  #scene-fields select{padding:5px 8px;font-size:13px}
+  #scene-fields input{min-width:0;width:100%;accent-color:var(--teal);height:25px;margin:0}
+  #scene-fields output{color:var(--teal);font-family:var(--mono);margin-left:6px}
+  #scene-state{color:var(--ink-2);margin-top:12px}
+  #model-panel{border-bottom:1px solid var(--rule);margin-bottom:14px}
+  #model-panel summary{font-weight:600;padding:8px 10px;cursor:pointer;background:var(--paper-2);color:var(--ink)}
+  #model-panel summary::marker{color:var(--teal)}
+  #model-panel summary small{float:right;font-weight:400;color:var(--ink-2)}
+  #model-fields{padding:12px 0 2px}
+  #model-panel .hint{color:var(--ink-2);margin-bottom:12px}
+  @media(min-width:861px){.scene-editor>div:first-child{position:sticky;top:82px;align-self:start}}
+  @media(max-width:860px){.scene-editor{grid-template-columns:1fr}header{flex-wrap:wrap;gap:6px}header nav{max-width:100%;overflow:auto}header nav button{flex:none}}
 </style>
 </head>
 <body>
@@ -217,6 +235,29 @@
   <!-- ── 首页设置 ──────────────────────────────────────────── -->
   <section class="pane" id="p-settings">
     <div class="box">
+      <h2>山水与主页</h2>
+      <p class="hint">启动实时预览，展开「白模装饰」调整各分区。选择「主页」调方标，选择「作品区」看照片和转子。保存不会改头图或发布。</p>
+      <div class="scene-editor">
+        <div>
+          <div class="scene-bar">
+            <select id="scene-target" aria-label="预览页面"><option value="gate">进入页</option><option value="home">主页</option><option value="projects">作品区 · 年鉴</option><option value="lab">实验室</option><option value="links">链接 · 城区</option><option value="journal">文章</option><option value="shore">页尾山水</option></select>
+            <select id="scene-light" aria-label="预览时段"><option value="day">白昼</option><option value="night">夜晚</option><option value="dawn">清晨</option><option value="dusk">黄昏</option></select>
+            <button type="button" class="b" id="scene-run">启动实时预览</button>
+          </div>
+          <div class="scene-screen"><iframe id="scene-frame" title="本地山水与主页预览" hidden></iframe><span id="scene-empty">预览尚未启动</span></div>
+          <div class="btns"><button class="b p" id="scene-save" disabled>保存山水与主页</button><button class="b" id="scene-reset" disabled>还原已保存值</button></div>
+          <p class="hint" id="scene-state" role="status"></p>
+        </div>
+        <div id="scene-fields">
+          <details id="model-panel">
+            <summary>白模装饰 <small>四个分区</small></summary>
+            <div id="model-fields"></div>
+            <p class="hint">把鼠标移到白模上可改变视角。旋转幅度设为 0% 可单独停止自动转动。关闭「主页 3D 动效」或开启系统减少动态效果时显示静态白模。</p>
+          </details>
+        </div>
+      </div>
+    </div>
+    <div class="box">
       <h2>首页大图与文案</h2>
       <p class="hint">改完记得去「构建发布」跑一次，线上才会变。</p>
       <label>首页大图 —— 白天 / 清晨 / 傍晚</label>
@@ -235,7 +276,7 @@
         <option value="light">墨色字（配浅色头图）</option>
       </select>
       <p class="hint" style="margin:6px 0 0">白天和夜晚各管各的，可以不一样。首屏三个文字（大标识 / 副标题 / 竖排小字）统一用这个设置。</p>
-      <label>副标题（大图右侧那行小字）</label>
+      <label>副标题</label>
       <input type="text" id="s-tagline">      <label>竖排小字</label>
       <input type="text" id="s-vertical">
       <div class="btns"><button class="b p" id="btn-settings">保存设置</button></div>
@@ -337,6 +378,19 @@
     </div>
 
     <div class="box">
+      <h2>静态镜像 · Surge 与 Render</h2>
+      <p class="hint">通过面板发布或回滚后会同步到 Surge。同步结果显示在上方发布日志中。</p>
+      <a href="https://singning901.surge.sh/" target="_blank" rel="noopener noreferrer">打开 Surge 镜像</a>
+      <p class="hint">镜像使用 GitHub 的 main 分支。发布后面板会自动核对两个站点的版本。如果版本一直不一致，请查看 Render 部署记录，确认最新提交是否已上线。</p>
+      <div class="btns">
+        <button class="b" id="mirror-check">核对镜像</button>
+        <a href="https://singning901.onrender.com/" target="_blank" rel="noopener noreferrer">打开镜像站</a>
+        <a href="https://dashboard.render.com/static/srv-dcn39kmc6qcc73c39v1g" target="_blank" rel="noopener noreferrer">查看部署记录</a>
+      </div>
+      <output id="mirror-status" role="status"></output>
+    </div>
+
+    <div class="box">
       <h2>备份与回滚</h2>
       <p class="hint">
         每次发布会自动把当时线上版本存成一个标签。出问题就点「回滚」，
@@ -379,7 +433,161 @@ document.querySelectorAll('nav button').forEach((b) => {
   };
 });
 
-/* ── 状态 ─────────────────────────────────────────────── */
+/* Local unsaved preview. Scene and hero saves deliberately use disjoint payloads. */
+const sceneFields = {
+  models:['白模总开关',{yes:'开启',no:'关闭'}],
+  model_archive:['年鉴 · 相机',{yes:'显示',no:'隐藏'}],
+  model_lab:['实验室 · 电站',{yes:'显示',no:'隐藏'}],
+  model_links:['链接 · 城区列车',{yes:'显示',no:'隐藏'}],
+  model_journal:['文章 · 打字机',{yes:'显示',no:'隐藏'}],
+  model_lines:['引线与定位点',{yes:'显示',no:'隐藏'}],
+  model_motion:['白模动效',{yes:'实时 3D',no:'静止'}],
+  model_follow:['跟随鼠标',{yes:'开启',no:'关闭'}],
+  model_orbit:['旋转幅度',[0,140]],
+  model_size:['白模大小',[65,120]],
+  model_opacity:['不透明度',[25,100]],
+  model_speed:['动效速度',[35,180]],
+  frequency:['进入页', {once:'每次会话一次',always:'每次打开',never:'跳过进入页'}],
+  accent:['山水配色',{ink:'青黛朱砂',amber:'暖金赭石',stone:'雾蓝岩灰'}],
+  effects:['山水动效',{yes:'开启',no:'静止'}],
+  depth:['景深强度',[0,100]],
+  speed:['环境速度',[25,180]],
+  sun_size:['日月大小',[60,135]],
+  birds:['飞鸟',{yes:'显示',no:'隐藏'}],
+  boat:['小舟',{yes:'显示',no:'隐藏'}],
+  transition:['进入转场',{layers:'山峦分层',fade:'淡出',none:'直接进入'}],
+  mark:['方形标志',{auto:'随背景明暗',carbon:'深墨',porcelain:'暖瓷',signal:'朱红'}],
+  mark_size:['主页方标大小',[70,120]],
+  motion3d:['主页 3D 动效',{yes:'开启',no:'关闭'}],
+  shore:['页尾山水',{yes:'显示',no:'隐藏'}],
+  rpm:['转子转速',[1,9]],
+  shortcuts:['主页分区导航',{yes:'显示',no:'隐藏'}],
+  projects:['年鉴和样机',{split:'并排',rows:'上下排列'}],
+  tilt:['卡片倾角',[0,7]]
+};
+let scenePort, activePreviewPort, sceneRunning=false, savedScene, sceneDirty=false, heroDirty=false;
+const frame = $('#scene-frame');
+const fields = $('#scene-fields');
+const stateText = $('#scene-state');
+for (const [key,[name,options]] of Object.entries(sceneFields)) {
+  const label = document.createElement('label');
+  const title = document.createElement('span');
+  title.textContent = name;
+  const range = Array.isArray(options);
+  const input = document.createElement(range?'input':'select');
+  input.id = 'scene-' + key;
+  if(range){
+    input.type='range'; [input.min,input.max]=options;
+    const value = document.createElement('output');
+    value.htmlFor = input.id;
+    title.append(value);
+    input.oninput = () => { value.textContent = input.value + (key==='tilt'?'°':key==='rpm'?' 转/分':'%'); };
+  } else {
+    for(const [v,caption] of Object.entries(options)) input.add(new Option(caption,v));
+  }
+  label.append(title,input);
+  (key==='models'||key.startsWith('model_') ? $('#model-fields') : fields).append(label);
+}
+function readScene(){
+  const settings={};
+  for(const key of Object.keys(sceneFields)){
+    const el=$('#scene-'+key), v=el.value;
+    if(key==='frequency'){
+      settings.enable=v!=='never';
+      settings.once_per_session=v==='once';
+    } else settings[key]=el.type==='range'?Number(v):v==='yes'?true:v==='no'?false:v;
+  }
+  return settings;
+}
+function loadScene(outer){
+  savedScene=outer;
+  sceneDirty=false;
+  for(const key of Object.keys(sceneFields)){
+    const el=$('#scene-'+key);
+    const value=key==='frequency'?(!outer.enable?'never':outer.once_per_session?'once':'always'):outer[key];
+    el.value=typeof value==='boolean'?(value?'yes':'no'):value;
+    if(el.oninput)el.oninput();
+  }
+  $('#scene-save').disabled=$('#scene-reset').disabled=false;
+}
+function fitPreview(){
+  frame.style.transform='scale('+frame.parentElement.clientWidth/1280+')';
+}
+new ResizeObserver(fitPreview).observe(frame.parentElement);
+function sendScene(){
+  if(!sceneRunning)return;
+  const tide=readScene();
+  tide.target=$('#scene-target').value;
+  frame.contentWindow.postMessage({tide}, 'http://127.0.0.1:'+scenePort);
+}
+function openScene(){
+  if(!sceneRunning)return;
+  const intro=$('#scene-target').value==='gate';
+  frame.src='http://127.0.0.1:'+scenePort+'/?entry='+(intro?'1':'0')+'&daypart='+$('#scene-light').value;
+  frame.hidden=false;
+  $('#scene-empty').hidden=true;
+  fitPreview();
+}
+frame.onload=sendScene;
+const modelZones={model_archive:'projects',model_lab:'lab',model_links:'links',model_journal:'journal'};
+function previewModel(key){
+  const target=$('#scene-target');
+  const wasGate=target.value==='gate';
+  const current=Object.values(modelZones).includes(target.value)?target.value:'links';
+  target.value=modelZones[key]||current;
+  if(wasGate)openScene();
+  else sendScene();
+}
+$('#model-panel').ontoggle=function(){
+  if(!this.open)return;
+  previewModel();
+  if(activePreviewPort && !sceneRunning)showPreview(activePreviewPort);
+};
+fields.oninput=event=>{
+  sceneDirty=true;
+  if(event.target.closest('#model-fields')){
+    stateText.textContent=$('#scene-models').value==='no'?'白模已全部隐藏，分区设置会保留。更改尚未保存。':'白模设置尚未保存。';
+    previewModel(event.target.id.slice(6));
+  }else{
+    stateText.textContent='更改尚未保存。预览可以反复查看进入页，播放频率在正式访问时生效。';
+    sendScene();
+  }
+};
+$('#scene-target').onchange=$('#scene-light').onchange=openScene;
+function showPreview(port){
+  scenePort=port;
+  sceneRunning=true;
+  $('#scene-run').textContent='重新预览';
+  openScene();
+  if(!sceneDirty)stateText.textContent='预览中，可随时切换页面和时段。';
+}
+$('#scene-run').onclick=async function(){
+  this.disabled=true;
+  try {
+    const r=await post('/api/preview',{action:'start'});
+    if(!r.ok)throw Error(r.error||'预览启动失败');
+    showPreview(r.port);
+  } catch (e) { toast(e.message,true); } finally { this.disabled=false; }
+};
+$('#scene-reset').onclick=()=>{
+  loadScene(savedScene);sendScene();
+  stateText.textContent='已恢复上一次保存的设置。';
+};
+$('#scene-save').onclick=async function(){
+  const draft=readScene();
+  this.disabled=true;
+  stateText.textContent='正在保存并同步本地预览…';
+  try{
+    const r=await post('/api/settings',draft);
+    if(!r.ok)throw Error(r.error||'保存失败');
+    savedScene=draft;
+    sceneDirty=JSON.stringify(draft)!==JSON.stringify(readScene());
+    stateText.textContent=sceneDirty?'保存完成，后续调整尚未保存。':'已保存。头图未改动，尚未发布。';
+    openScene();
+  }catch(e){stateText.textContent=e.message;toast(e.message,true);}
+  finally{this.disabled=false;}
+};
+$('#p-settings').addEventListener('input',e=>{if(e.target.id.startsWith('s-'))heroDirty=true;});
 async function refresh() {
   const s = await api('/api/state');
   if (!s.posts) return;
@@ -414,24 +622,21 @@ async function refresh() {
       </div>
     </div>`).join('') : '<div style="color:#999">还没有图片</div>';
 
-  // 首页设置
-  const opts = s.images.map((i) => `<option value="/img/${i.name}">/img/${i.name}</option>`).join('');
-  $('#s-image').innerHTML = opts || '<option value="">（没有图片）</option>';
-  $('#s-image').value = s.hero.image || '';
-  $('#s-image-night').innerHTML = '<option value="">（沿用白天那张）</option>' + opts;
-  $('#s-image-night').value = s.hero.image_night || '';
-  $('#s-tagline').value = s.hero.tagline || '';
-  $('#s-tone-day').value = s.hero.tone_day || 'dark';
-  $('#s-tone-night').value = s.hero.tone_night || 'dark';
-  $('#s-vertical').value = s.hero.vertical || '';
-  $('#s-now').innerHTML =
-    'hero.image&nbsp;&nbsp;&nbsp;= ' + (s.hero.image || '(空)') + '<br>' +
-    'hero.image_night = ' + (s.hero.image_night || '(沿用白天)') + '<br>' +
-    'hero.tone&nbsp;&nbsp;&nbsp;&nbsp;= 白天 ' + (s.hero.tone_day || 'dark') +
-      ' / 夜晚 ' + (s.hero.tone_night || 'dark') + '<br>' +
-    'hero.tagline&nbsp;= ' + (s.hero.tagline || '(空)') + '<br>' +
-    'hero.vertical = ' + (s.hero.vertical || '(空)') + '<br>' +
-    '图片 ' + s.images.length + ' 张 · 文章 ' + s.posts.length + ' 篇';
+  if (!sceneDirty) loadScene(s.hero);
+  if (!heroDirty) {
+    for (const key of ['image','image_night','tone_day','tone_night','tagline','vertical']) {
+      const el = $('#s-'+key.replaceAll('_','-'));
+      if(key.startsWith('image')) {
+        el.replaceChildren(new Option(key==='image'?'（纯色）':'（沿用白天那张）',''));
+        for(const file of s.images) el.add(new Option('/img/'+file.name, '/img/'+file.name));
+        if(s.hero[key] && ![...el.options].some(o=>o.value===s.hero[key])) el.add(new Option(s.hero[key],s.hero[key]));
+      }
+      el.value=s.hero[key]||'';
+    }
+  }
+  $('#s-now').style.whiteSpace='pre-wrap';
+  $('#s-now').textContent=['白天头图  '+(s.hero.image||'纯色'),'夜晚头图  '+(s.hero.image_night||'沿用白天'),
+    '副标题  '+s.hero.tagline,'竖排小字  '+s.hero.vertical].join('\n');
 
   // 备份列表
   const bk = (s.backups || []).filter((b) => b.type === 'tag');
@@ -450,6 +655,10 @@ async function refresh() {
   // 预览状态
   const pv = $('#prev-pill');
   const running = s.preview && s.preview.running;
+  activePreviewPort = running ? s.preview.port : null;
+  if(activePreviewPort && !sceneRunning && $('#model-panel').open && $('#p-settings').classList.contains('on')){
+    showPreview(activePreviewPort);
+  }
   pv.textContent = running ? '运行中 :' + (s.preview.port || 4000) : '未运行';
   pv.className = 'pill ' + (running ? 'ok' : '');
   $('#btn-prev-toggle').textContent = running ? '停止预览' : '启动预览';
@@ -476,13 +685,15 @@ async function refresh() {
 
   document.querySelectorAll('[data-day]').forEach((b) => b.onclick = async () => {
     const isCur = b.dataset.iscur === '1';            /* 再点一次 = 取消 */
-    await post('/api/settings', { image: isCur ? '' : '/img/' + b.dataset.day });
+    const result=await post('/api/settings', { image: isCur ? '' : '/img/' + b.dataset.day });
+    if(!result.ok)return toast(result.error,true);
     toast(isCur ? '已取消白天头图（会改用纯色底）' : '已设为「白天 / 清晨 / 傍晚」头图（记得去发布）');
     refresh();
   });
   document.querySelectorAll('[data-night]').forEach((b) => b.onclick = async () => {
     const isCur = b.dataset.iscur === '1';            /* 再点一次 = 取消 */
-    await post('/api/settings', { image_night: isCur ? '' : '/img/' + b.dataset.night });
+    const result=await post('/api/settings', { image_night: isCur ? '' : '/img/' + b.dataset.night });
+    if(!result.ok)return toast(result.error,true);
     toast(isCur ? '已取消夜晚头图（夜晚将沿用白天那张）' : '已设为「夜晚」头图（记得去发布）');
     refresh();
   });
@@ -593,6 +804,7 @@ $('#btn-settings').onclick = async () => {
     tone_day: $('#s-tone-day').value, tone_night: $('#s-tone-night').value,
     tagline: $('#s-tagline').value, vertical: $('#s-vertical').value,
   });
+  if(r.ok) heroDirty=false;
   toast(r.ok ? '已保存（记得去发布）' : (r.error || '保存失败'), !r.ok);
   refresh();
 };
@@ -709,6 +921,20 @@ $('#btn-save-cards').onclick = async () => {
 };
 
 /* ── 构建发布 ─────────────────────────────────────────── */
+let checkTimer, checkId = 0;
+async function checkMirror(remaining = 0) {
+  clearTimeout(checkTimer);
+  const id = ++checkId, note = $('#mirror-status');
+  note.textContent = '正在对比 GitHub 与 Render…';
+  const result = await api('/api/mirror').catch(() => ({}));
+  if (id !== checkId) return;
+  note.textContent = result.message || '暂时无法检查镜像，稍后再试。';
+  if (!result.match && remaining > 0) {
+    note.textContent += ' 15 秒后重试。';
+    checkTimer = setTimeout(() => checkMirror(remaining-1), 15000);
+  }
+}
+$('#mirror-check').onclick=()=>checkMirror();
 let poll;
 async function runJob(action) {
   const r = await post('/api/job', { action });
@@ -726,6 +952,7 @@ async function runJob(action) {
     if (j.status !== 'running') {
       clearInterval(poll);
       document.querySelectorAll('.b').forEach((b) => b.disabled = false);
+      if (action === 'publish' && j.status === 'done') checkMirror(8);
     }
   }, 600);
 }
@@ -763,10 +990,12 @@ const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset(
 $('#f-date').value = now.toISOString().slice(0, 16);
 refresh(); loadCards(); setInterval(refresh, 30000);
 /* 支持 #cards 这类深链接，直接打开某个标签页 */
-const wantTab = location.hash.replace('#', '');
-if (wantTab) {
-  const b = document.querySelector('nav button[data-t="' + wantTab + '"]');
-  if (b) b.click();
+const wantTab = location.hash.slice(1);
+const tabName = wantTab==='miniatures' ? 'settings' : wantTab;
+if (tabName) document.querySelector('nav button[data-t="' + CSS.escape(tabName) + '"]')?.click();
+if (wantTab==='miniatures') {
+  $('#scene-target').value='links';
+  $('#model-panel').open=true;
 }
 </script>
 </body>

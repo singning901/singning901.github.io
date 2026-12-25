@@ -1,0 +1,21 @@
+<%
+  const parts = {archive:'camera', lab:'plant', links:'city', journal:'writer'};
+  const item = parts[zone];
+%>
+<div class="miniature mini-<%= item %>" data-zone="<%= zone %>" aria-hidden="true"
+     data-mesh="<%- vurl('/img/miniatures/' + item + '.bin') %>"
+     <% if (!theme.hero.models || !theme.hero['model_' + zone]) { %>hidden<% } %>>
+  <svg class="mini-plan" viewBox="0 0 400 160" preserveAspectRatio="none">
+    <path class="mini-map" d="M3 109 109 154 399 65 M20 129 98 160 M308 32 378 56 400 50"/>
+    <path class="mini-route" d="M3 139 103 107 188 129 399 87 M311 104 365 117 399 110"/>
+    <path class="mini-trace" pathLength="100" d="M3 139 103 107 188 129 399 87"/>
+    <circle cx="365" cy="117" r="3" fill="#ffca27"/>
+  </svg>
+  <img class="mini-body" alt="" loading="lazy" decoding="async" draggable="false"
+    src="<%= url_for('/img/miniatures/' + item + '.webp') %>">
+  <% if (item === 'city') { %>
+    <img class="mini-train" src="<%= url_for('/img/miniatures/train.webp') %>" alt="" loading="lazy" decoding="async" draggable="false">
+  <% } %>
+  <canvas class="mini-gl"></canvas>
+  <span class="mini-leader"><i></i></span>
+</div>

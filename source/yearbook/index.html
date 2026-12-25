@@ -33,14 +33,14 @@
       setInterval(syncDaypart, 60_000);
     })();
   </script>
-  <link rel="stylesheet" href="../css/liubai.css?v=a9f35fb4">
-  <link rel="stylesheet" href="assets/css/yearbook.css?v=78d731b1">
-  <link rel="stylesheet" href="assets/css/yearbook-metadata.css?v=d0753358">
-  <link rel="stylesheet" href="assets/css/yearbook-lab.css?v=b7ab78b0">
-  <script src="assets/js/yearbook-data.js?v=b269a0cd" defer></script>
+  <link rel="stylesheet" href="assets/css/yearbook.css?v=090430bf">
+  <link rel="stylesheet" href="assets/css/yearbook-metadata.css?v=19be4f33">
+  <link rel="stylesheet" href="assets/css/yearbook-lab.css?v=f527d535">
+  <script src="assets/js/yearbook-data.js?v=4bf465ce" defer></script>
   <script src="assets/js/yearbook-metadata.js?v=ede87caf" defer></script>
-  <script src="assets/js/yearbook.js?v=4bc0a3e6" defer></script>
-  <script src="assets/js/yearbook-lab.js?v=68ee13c6" defer></script>
+  <script src="assets/js/yearbook.js?v=0c34be0c" defer></script>
+  <script src="assets/js/yearbook-lab.js?v=cdf49eb0" defer></script>
+  <script src="assets/js/yearbook-reel.js?v=3f2cbe50" defer></script>
 </head>
 <body class="yb" id="top">
   <div class="yb-ambient" aria-hidden="true"></div>
@@ -48,6 +48,17 @@
   <header class="yb-head">
     <div class="yb-wrap yb-head__inner">
       <a class="yb-brand" href="../" aria-label="Singning901 · 返回博客首页">
+        <svg class="yb-aperture" viewBox="0 0 40 40" aria-hidden="true">
+          <g id="yb-shutter-mark" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="20" cy="20" r="18"/>
+            <path id="yb-blade" d="M16.5 13.94H36.9" />
+            <use href="#yb-blade" transform="rotate(60 20 20)"/>
+            <use href="#yb-blade" transform="rotate(120 20 20)"/>
+            <use href="#yb-blade" transform="rotate(180 20 20)"/>
+            <use href="#yb-blade" transform="rotate(240 20 20)"/>
+            <use href="#yb-blade" transform="rotate(300 20 20)"/>
+          </g>
+        </svg>
         <span class="yb-brand__en">Singning901</span><span class="yb-brand__dot" aria-hidden="true">·</span><span class="yb-brand__cn" id="brand-subtitle">摄影年鉴</span>
       </a>
       <div class="yb-head__tools">
@@ -74,6 +85,21 @@
           <p class="yb-hero__intro">照片与拍摄手记，按快门落下的日子编排。</p>
           <a class="yb-action" href="#timeline">翻阅年鉴 <span aria-hidden="true">↓</span></a>
         </div>
+        <nav class="yb-reel" aria-label="章节胶片" data-start="evening-glow" hidden>
+          <div class="yb-reel__strip" title="左右拖动胶片切换章节，点击画面阅读手记" aria-hidden="true">
+            <img alt="" class="yb-reel__still">
+            <canvas></canvas>
+          </div>
+          <div class="yb-reel__controls">
+            <button type="button" aria-label="上一格胶片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+            <a class="yb-reel__link" aria-live="polite" aria-atomic="true">
+              <span class="yb-reel__date"></span><span class="yb-reel__title"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              <span class="yb-reel__scale" aria-hidden="true"></span>
+            </a>
+            <button type="button" aria-label="下一格胶片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </nav>
         <figcaption class="yb-cover__bar">
           <div class="yb-cover__caption">
             <span class="yb-cover__name"><span class="yb-index-label">封面</span><span id="cover-title">年度封面</span></span>
@@ -85,7 +111,7 @@
     </section>
 
     <section class="yb-wrap yb-prologue" id="prologue" aria-labelledby="prologue-title">
-      <header class="yb-section-head yb-prologue__mast">
+      <header class="yb-section-head yb-prologue__mast yb-plate" data-plate="cloud-break">
         <div class="yb-section-head__main">
           <p class="yb-kicker" lang="en">PROLOGUE</p>
           <h2 id="prologue-title">卷首</h2>
@@ -129,7 +155,7 @@
 
   <footer class="yb-colophon" id="colophon">
     <div class="yb-wrap yb-colophon__inner">
-      <header class="yb-colophon__mast">
+      <header class="yb-colophon__mast yb-plate" data-plate="evening-glow">
         <div class="yb-colophon__title">
           <p class="yb-kicker" lang="en">COLOPHON</p>
           <h2>关于年鉴</h2>
@@ -145,6 +171,7 @@
       </div>
       <div class="yb-colophon__bottom">
         <span>PHOTOGRAPHY ANNUAL</span>
+        <svg class="yb-aperture" viewBox="0 0 40 40" aria-hidden="true"><use href="#yb-shutter-mark"/></svg>
         <span id="colophon-copy">© Singning901</span>
       </div>
     </div>

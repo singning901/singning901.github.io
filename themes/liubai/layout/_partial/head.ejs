@@ -7,8 +7,14 @@
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="<%- url_for('/img/favicon.ico') %>" />
 <link rel="stylesheet" href="<%- vurl('/css/liubai.css') %>" />
-<% if (is_home() && theme.intro && theme.intro.enable) { %>
-<noscript><style>.intro{display:none !important}</style></noscript>
+<link rel="stylesheet" href="<%- vurl('/css/monogram.css') %>" />
+<% if (is_home()) { %>
+<link rel="stylesheet" href="<%- vurl('/css/tide.css') %>" />
+<link rel="stylesheet" href="<%- vurl('/css/workshop.css') %>" />
+<link rel="stylesheet" href="<%- vurl('/css/miniatures.css') %>" />
+<% } %>
+<% if (is_home() && theme.intro) { %>
+<noscript><style>#intro{display:none !important}</style></noscript>
 <% } %>
 <script>
 (function () {
@@ -41,10 +47,15 @@
   } catch (e) {}
   d.setAttribute('data-daypart', part);
   if (forced) d.setAttribute('data-forced', '1');
-<% if (is_home() && theme.intro && theme.intro.enable) { %>
+<% if (is_home() && theme.intro) { %>
+  var entry = new URLSearchParams(location.search).get('entry');
+  if (entry === '0' || ((location.hash || <%= !theme.intro.enable %>) && entry !== '1')) {
+    d.classList.add('intro-skip');
+    return;
+  }
 <% if (theme.intro.once_per_session) { %>
   try {
-    if (sessionStorage.getItem('liubai-intro-seen') === '1') {
+    if (entry !== '1' && sessionStorage.getItem('liubai-intro-seen') === '1') {
       d.classList.add('intro-skip');   // 本会话已看过，直接跳过
       return;
     }

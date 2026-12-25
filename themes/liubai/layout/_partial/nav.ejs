@@ -10,6 +10,7 @@
   <div class="nav-inner">
     <a class="nav-brand" href="<%- url_for('/') %>" aria-label="<%= config.title %>">
       <span class="brand-mark"><%- partial('_partial/wordmark') %></span>
+      <% if (is_home()) { %><strong class="ridge-brand"><%= config.title %></strong><% } %>
       <% if (config.subtitle) { %><span class="brand-sub"><%= config.subtitle %></span><% } %>
     </a>
 

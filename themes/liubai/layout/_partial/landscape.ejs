@@ -1,0 +1,82 @@
+<%
+  // Seeded rock edges and water highlights are drawn once by Hexo.
+  var seed = 317;
+  function rand() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+  function ridge(points, rough) {
+    function segment(x,y,u,v) {
+      if (u-x < 8) return 'L'+u+' '+v;
+      var t=.37+.26*rand(), m=Math.round(x+(u-x)*t);
+      var n=Math.round(y+(v-y)*t + (rand()-.5)*rough*Math.pow(u-x,.74));
+      return segment(x,y,m,n)+segment(m,n,u,v);
+    }
+    var d='M'+points[0].join(' ');
+    for(var j=1;j<points.length;j++) d+=segment(...points[j-1],...points[j]);
+    return d+'V665H-80Z';
+  }
+  var peaks=[
+    [[-80,430],[110,493],[243,541],[420,495],[500,535],[615,476],[737,430],[813,355],[855,384],[949,305],[980,327],[1040,382],[1145,427],[1270,362],[1350,305],[1450,368],[1680,189]],
+    [[-80,505],[155,574],[355,532],[595,598],[693,509],[786,456],[831,425],[862,423],[936,488],[1056,409],[1120,473],[1244,355],[1290,398],[1430,263],[1473,287],[1506,325],[1680,256]],
+    [[-80,520],[106,599],[288,583],[440,625],[681,589],[758,548],[821,572],[904,530],[1013,472],[1104,541],[1195,477],[1230,430],[1283,420],[1350,346],[1418,389],[1528,285],[1570,316],[1680,284]]
+  ];
+  var pines=[];
+  // Irregular tiers of branches with clear space around the trunk.
+  for (var p=0;p<5;p++) {
+    var crown = 'M-2 0L0 -110L3 0Z';
+    for(var k=0;k<19;k++) {
+      var y=-107+4*k, w=(5+k*.98)*(k%2?1:-1)*(.7+.5*rand());
+      crown+='M0 '+(y-4)+'l'+Math.round(w*.5)+' 6 0 -2 '+Math.round(w*.5)+' 5 -3 0 2 2 '+(-Math.round(w))+' -3Z';
+    }
+    pines.push(crown);
+  }
+%>
+<div class="vista" aria-hidden="true">
+  <div class="sun-plane plane"><div class="sun-disc"><i></i></div></div>
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="none" class="plane far">
+    <defs>
+      <% pines.forEach(function(d,i){ %><path id="<%= vista %>-fir<%= i %>" d="<%= d %>"/><% }); %>
+    </defs>
+    <% peaks.forEach(function(row,i) { %>
+      <path d="<%= ridge(row,1.15) %>" fill="var(--m<%= i %>)"/>
+    <% }); %>
+    <path fill="var(--sky)" opacity=".36" d="M690 486l91 -10 153 1 -63 5 130 1 -46 3zM930 524l160 -12 194 4 -54 3 24 2zM1325 379l214 -7 -73 6 47 3z"/>
+  </svg>
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="none" class="plane middle">
+    <path fill="var(--m3)" d="<%= ridge([[-80,477],[38,538],[105,545],[275,605],[410,625],[680,642],[855,612],[984,568],[1040,577],[1180,510],[1270,471],[1322,467],[1392,403],[1430,428],[1530,377],[1680,395]],.86) %>"/>
+    <path fill="var(--m4)" d="<%= ridge([[-80,548],[72,575],[249,626],[478,648],[790,661],[1050,622],[1144,610],[1237,563],[1356,530],[1471,447],[1522,481],[1680,425]],.86) %>"/>
+    <% for(var t=0;t<98;t++){ var x=1070+rand()*590, y=630-(x-1070)*.33+rand()*16; %>
+      <use href="#<%= vista %>-fir<%= t%5 %>" fill="var(--m4)" transform="translate(<%= x|0 %> <%= y|0 %>) scale(<%= (.05+rand()*.32).toFixed(2) %>)"/>
+    <% } %>
+    <path fill="var(--m5)" d="<%= ridge([[-80,569],[102,617],[175,636],[410,652],[1080,657],[1186,624],[1304,600],[1390,555],[1554,517],[1680,465]],.72) %>"/>
+    <path d="M-80 649H1680V970H-80Z" fill="var(--water)"/>
+    <path d="M-80 649H1680V654H-80Z" fill="var(--sky)" opacity=".8"/>
+    <path fill="var(--m3)" opacity=".42" d="M-80 653H580L318 661 428 666 174 677 212 682 -80 703ZM1680 652H1150L1302 669 1254 672 1459 710 1360 710 1680 784Z"/>
+    <g class="ripples" fill="var(--glint)">
+      <% for(var i=0;i<115;i++){ var y=rand(), x=1130+(rand()-.5)*(160+420*y); %>
+        <rect x="<%= x|0 %>" y="<%= 653+224*y|0 %>" width="<%= 6+rand()*(95-58*y)|0 %>" height="<%= 1+rand()*2|0 %>" opacity="<%= (.22+rand()*.65).toFixed(2) %>"/>
+      <% } %>
+    </g>
+    <g class="wake" fill="var(--sky)">
+      <% for(var i=0;i<100;i++){ %><rect x="<%= rand()*1600|0 %>" y="<%= 650+rand()*240|0 %>" width="<%= rand()*150+2|0 %>" height="1.5" opacity="<%= (.12+rand()*.46).toFixed(2) %>"/><% } %>
+    </g>
+    <g class="skiff">
+      <path fill="var(--m4)" opacity=".38" d="M820 745h114l-53 5 9 3 -62 1 32 2 -21 2 42 2 -29 17 3 -10 -14 -4 17 -4z"/>
+      <path fill="var(--near)" d="M815 728q53 10 112 -3l-12 13 -80 3zM851 730l9 -98 2 98zm12 -87 48 87h-2z"/>
+      <path fill="var(--sail)" d="M856 646q-36 21 -25 81l19 2zM865 662q22 23 27 62l-29 4z"/>
+      <path fill="var(--glint)" opacity=".76" d="M829 693l24 -6v2zM830 712l22 -6v2zM865 706l26 8 -26 -6zM865 687l19 8 -19 -6z"/>
+    </g>
+  </svg>
+  <div class="plane flock">
+    <% [[53,32,32,-8],[56,29,21,15],[59,34,25,-6],[62,31,16,4],[54,38,15,-15],[65,32,13,9]].forEach(function(b,i) { %>
+      <svg viewBox="0 0 42 16" style="left:<%= b[0] %>%;top:<%= b[1] %>%;width:<%= b[2] %>px;rotate:<%= b[3] %>deg;animation-delay:-<%= i*.47 %>s"><path fill="currentColor" d="M0 3Q10 1 20 10Q30 0 42 1Q29 5 21 15Q13 7 0 3"/></svg>
+    <% }); %>
+  </div>
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="none" class="plane near" fill="var(--near)">
+    <path d="M-80 688L36 693 100 721 149 725 180 749 242 761 269 791 371 805 443 851 692 897H944L1123 869 1192 840 1289 824 1314 808 1444 795 1507 748 1586 715 1680 689V970H-80Z"/>
+    <% for(var t=0;t<102;t++){var dir=t%2,d=rand()*395,x=dir?1605-d:d-5,y=699+d*.42+rand()*24+(dir?19:0); %>
+      <use href="#<%= vista %>-fir<%= t%5 %>" transform="translate(<%= x|0 %> <%= y|0 %>) scale(<%= ((.22+rand()*.86)*(1-d/540)).toFixed(2) %>)"/>
+    <% } %>
+    <use href="#<%= vista %>-fir2" transform="translate(1550 766) scale(1.9)"/>
+    <use href="#<%= vista %>-fir4" transform="translate(1494 792) scale(1.56)"/>
+    <use href="#<%= vista %>-fir1" transform="translate(26 730) scale(1.48)"/>
+  </svg>
+</div>

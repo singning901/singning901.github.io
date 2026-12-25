@@ -3,8 +3,23 @@
 <head>
 <%- partial('_partial/head') %>
 </head>
-<body class="tpl-<%= is_post() ? 'post' : is_page() ? 'page' : is_archive() ? 'archive' : 'home' %>">
-  <% if (is_home() && theme.intro && theme.intro.enable) { %><%- partial('_partial/intro') %><% } %>
+<body class="tpl-<%= is_post() ? 'post' : is_page() ? 'page' : is_archive() ? 'archive' : 'home' %>"
+  data-mark="<%= theme.hero.mark %>"
+  <% if (is_home()) { %>
+    data-motion3d="<%= theme.hero.motion3d %>"
+    data-model-lines="<%= theme.hero.model_lines %>" data-model-motion="<%= theme.hero.model_motion %>"
+    data-model-orbit="<%= theme.hero.model_orbit %>" data-model-follow="<%= theme.hero.model_follow %>"
+    data-shore="<%= theme.hero.shore %>"
+    data-rpm="<%= theme.hero.rpm %>"
+    data-effects="<%= theme.hero.effects %>" data-accent="<%= theme.hero.accent %>"
+    data-transition="<%= theme.hero.transition %>" data-depth="<%= theme.hero.depth %>"
+    data-speed="<%= theme.hero.speed %>" data-birds="<%= theme.hero.birds %>"
+    data-boat="<%= theme.hero.boat %>" data-projects="<%= theme.hero.projects %>"
+    data-shortcuts="<%= theme.hero.shortcuts %>" data-tilt="<%= theme.hero.tilt %>"
+    style="--sun:<%= theme.hero.sun_size / 100 %>; --mark-scale:<%= theme.hero.mark_size / 100 %>;
+      --model-scale:<%= theme.hero.model_size / 100 %>; --model-alpha:<%= theme.hero.model_opacity / 100 %>; --model-time:<%= 100 / theme.hero.model_speed %>s;"
+  <% } %>>
+  <% if (is_home() && theme.intro) { %><%- partial('_partial/intro') %><% } %>
   <a class="skip-link" href="#main">跳到正文</a>
 
   <%# 阅读进度条：纯滚动驱动（animation-timeline），不占主线程 %>
@@ -22,7 +37,7 @@
       </div>
     </main>
   <% } else { %>
-    <main id="main">
+    <main id="main"<% if (is_home()) { %> tabindex="-1"<% } %>>
       <%- body %>
     </main>
   <% } %>
@@ -32,5 +47,10 @@
   <div class="page-scan" aria-hidden="true"></div>
 
   <script src="<%- vurl('/js/liubai.js') %>" defer></script>
+  <% if (is_home()) { %>
+    <script src="<%- vurl('/js/tide.js') %>" defer></script>
+    <script src="<%- vurl('/js/workshop.js') %>" defer></script>
+    <script src="<%- vurl('/js/miniatures.js') %>" defer></script>
+  <% } %>
 </body>
 </html>

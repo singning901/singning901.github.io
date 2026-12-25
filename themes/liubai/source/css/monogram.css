@@ -1,0 +1,39 @@
+/* The hero uses the text tone selected for the image, independently of the time of day. */
+.wm-sq.monogram {
+  --letter:var(--ink);
+  --number:#be3628;
+  line-height:0;
+  overflow:visible;
+  perspective:900px;
+}
+[data-daypart=night] .monogram { --letter:#fffaf0; --number:#ff644a; }
+.hero-title[data-tone=dark] .monogram { --letter:#fffcf6; --number:#e94330; }
+.hero-title[data-tone=light] .monogram { --letter:#101c25; --number:#b52e1f; }
+.monogram svg { display:block; width:100%; height:100%; overflow:visible; }
+.monogram :is(.mono-rest,.mono-s) { fill:var(--letter); }
+.monogram .mono-accent { fill:var(--number); opacity:.9; }
+.monogram :is(path,g) { transition:fill .24s; }
+.site-nav .brand-mark { display:flex; align-items:center; justify-content:center; overflow:visible; width:auto; }
+.site-nav .monogram { --wm:40px; }
+body[data-mark=porcelain] .monogram { --letter:#fff7e7; --number:#f74f2c; filter:drop-shadow(0 1px 3px #0216238a); }
+body[data-mark=signal] .monogram { --letter:#dd351e; --number:#0d2130; }
+[data-daypart=night] [data-mark=signal] .monogram,body[data-mark=signal] .hero-title[data-tone=dark] .monogram { --letter:#ff543c; --number:#fff6e9; }
+body[data-mark=carbon] .monogram { --letter:#102532; --number:#c43222; filter:drop-shadow(0 1px 2px #ffffffa6); }
+.hero-mark .monogram {
+  --wm:min(38svh,calc(clamp(158px,16vw,226px) * var(--mark-scale,1)));
+  filter:drop-shadow(0 3px 7px #020b1f69);
+}
+.hero-mark .monogram svg { transform-origin:50% 50%; transition:transform .2s ease-out; }
+.hero-mark .mono-accent { opacity:.86; }
+@media(max-width:720px) {
+  .hero-mark .monogram { --wm:min(34svh,calc(clamp(112px,30vw,152px) * var(--mark-scale,1))); }
+  .site-nav .monogram { --wm:36px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-motion3d=true] .hero-mark .monogram svg { transform:rotateX(var(--mark-pitch,0deg)) rotateY(var(--mark-turn,0deg)); }
+  [data-motion3d=true] .hero-mark .mono-accent { translate:calc(var(--hero-mx,0px) * -.8) calc(var(--hero-my,0px) * -.8); }
+  html:not(.intro-active) [data-motion3d=true] .hero-mark .mono-rest { animation:type-set .26s var(--ease) .19s backwards; }
+  html:not(.intro-active) [data-motion3d=true] .hero-mark .mono-accent { animation:number-set .28s var(--ease) .26s backwards; }
+  @keyframes type-set { from { opacity:0; transform:translate(0,-14px); } }
+  @keyframes number-set { from { opacity:0; transform:translate(-18px,0); } }
+}

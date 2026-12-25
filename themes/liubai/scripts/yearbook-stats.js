@@ -13,7 +13,13 @@ function readYearbookStats() {
     const data = JSON.parse(source.slice(start, end + 1));
     const chapters = Array.isArray(data.chapters) ? data.chapters : [];
     const photos = chapters.reduce((total, chapter) => total + (Array.isArray(chapter.photos) ? chapter.photos.length : 0), 0);
-    return { chapters: chapters.length, photos };
+    // The stack on the home page follows edits to the real archive.
+    const prints = [data.meta?.cover, ...['departures', 'evening-glow', 'winter-birds', 'ginkgo-eaves']
+      .map(id => chapters.find(c => c.id === id)?.photos?.[0]), ...chapters.map(c => c.photos?.[0])]
+      .filter(photo => photo?.src && photo.src.startsWith('/img/'))
+      .filter((photo, index, all) => all.findIndex(p => p.src === photo.src) === index)
+      .slice(0,5).map(p => ({ title:p.title, src:p.thumb?.startsWith('/img/') ? p.thumb : p.src }));
+    return { chapters: chapters.length, photos, prints };
   } catch (error) {
     hexo.log.warn('[yearbook-stats] 读取年鉴数据失败，首页入口使用备用数字：' + error.message);
     return { chapters: 22, photos: 42 };

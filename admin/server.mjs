@@ -22,10 +22,10 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
 import { createYearbookStore } from './yearbook-store.mjs';
 import { readPhotoMetadata, writeSanitizedPhoto } from './photo-metadata.mjs';
 import { randomUUID } from 'node:crypto';
+import { homeSettings } from './home-settings.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT       = path.resolve(__dirname, '..');
@@ -45,7 +45,9 @@ const GIT_DIR    = 'C:\\Users\\singning\\tools\\PortableGit\\cmd';   // PATH 上
 const KEEP_SNAPSHOTS = 5;
 
 /* 线上必须存在的文件；预检不过就不推 */
-const REQUIRED = ['index.html', 'css/liubai.css', 'js/liubai.js', 'legacy/index.html'];
+const REQUIRED = ['index.html', 'css/liubai.css', 'js/liubai.js', 'legacy/index.html', 'site-release.json',
+  'js/miniatures.js', 'yearbook/index.html', 'yearbook/assets/js/yearbook-reel.js',
+  ...['city','camera','plant','writer'].map(name => 'img/miniatures/' + name + '.bin')];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -287,6 +289,37 @@ async function previewReady() {
   return false;
 }
 
+async function syncSurge(log) {
+  // Surge writes a CNAME. Never let it change the GitHub Pages domain.
+  const host = 'singning901.surge.sh';
+  const dir = path.join(ROOT, '.tools', 'surge-site');
+  const cli = path.join(ROOT, 'node_modules', 'surge', 'bin', 'surge');
+  async function version() {
+    try {
+      const r = await fetch('https://' + host + '/site-release.json?t=' + Date.now(),
+        {signal:AbortSignal.timeout(12000)});
+      return r.ok && (await r.json()).version;
+    } catch { return ''; }
+  }
+  try {
+    const file = path.join(DEPLOY_DIR, 'site-release.json');
+    const want = fs.existsSync(file) && JSON.parse(await fsp.readFile(file,'utf8')).version;
+    if (want && await version() === want) { log('✓ Surge 已是当前版本'); return; }
+    log('正在同步到 https://' + host + '/');
+    await mirror(DEPLOY_DIR, dir, ['.git','CNAME']);
+    const ok = await new Promise(resolve => {
+      const proc = spawn(process.execPath, [cli, dir, host],
+        {cwd:ROOT, windowsHide:true, stdio:'ignore', timeout:300000});
+      proc.once('error', () => resolve(false));
+      proc.once('close', code => resolve(code === 0));
+    });
+    if (!ok) throw Error('上传失败，请检查 Surge 登录和网络');
+    if (want && await version() !== want) throw Error('上传完成，暂未核实版本');
+    log('✓ Surge 镜像已更新');
+  } catch (error) {
+    log('⚠ GitHub 已推送，Surge 同步异常。' + error.message + '。可再次点构建并发布重试。');
+  }
+}
 function startJob(action, payload = {}) {
   if (currentJob && currentJob.status === 'running') {
     return { ok: false, error: '已有任务在跑：' + currentJob.action };
@@ -388,7 +421,9 @@ function startJob(action, payload = {}) {
       const pending = Number(ahead) || 0;
 
       if (!staged && pending === 0) {
-        log('· 内容没有变化，无需推送'); job.status = 'done'; log('✓ 完成（线上未改动）'); return;
+        log('· GitHub 内容没有变化，核对 Surge 镜像');
+        await syncSurge(log);
+        job.status = 'done'; return;
       }
       if (!staged && pending > 0) {
         log('· 工作区无变化，但本地有 ' + pending + ' 个提交还没推上去 —— 补推。');
@@ -447,30 +482,12 @@ function startJob(action, payload = {}) {
         return;
       }
 
-      /* 回读线上验证 —— 必须验「这一次构建独有的东西」。
-         ★ 原来只找 'data-daypart' 和 'href="/legacy/"'，但这两个标签
-           上一版就有，所以 CDN 还没刷新时它照样报"标记命中"，
-           造成假通过（实测遇到过：面板说验证通过，线上还是旧页面）。
-
-         做法：本地的 css/liubai.css 用 md5 前 8 位做缓存戳（vurl() 生成，
-         内容一变戳就变），再从线上 HTML 里抽出它引用的那个戳来比对。
-         戳对上 = 线上确实是这一版，不是上一版。 */
+      await syncSurge(log);
+      // A single CSS stamp misses changes to photos, layouts and scripts.
       log('');
       log('— 回读线上验证（最多等 3 分钟）—');
-
-      let wantHash = '';
-      try {
-        /* ★ 必须哈希主题源文件，不能哈希 public/ 里那份。
-           vurl()（themes/liubai/scripts/cachebust.js）是拿
-           hexo.theme_dir/source/css/liubai.css 的 md5 做戳的，
-           而 Hexo 复制到 public/ 时内容会被处理过（实测两者字节数不同：
-           源 154,066 / public 150,531），拿 public 算会得到一个永远对不上的戳。 */
-        const css = await fsp.readFile(path.join(ROOT, 'themes', 'liubai', 'source', 'css', 'liubai.css'));
-        wantHash = createHash('md5').update(css).digest('hex').slice(0, 8);
-        log('  本地 CSS 戳：' + wantHash);
-      } catch (e) {
-        log('  ⚠ 读不到主题 CSS，退回基础标记比对：' + e.message);
-      }
+      const wantHash = JSON.parse(await fsp.readFile(path.join(DEPLOY_DIR, 'site-release.json'), 'utf8')).version;
+      log('  本次站点版本 ' + wantHash);
 
       let ok = false;
       for (let i = 1; i <= 18; i++) {
@@ -478,11 +495,10 @@ function startJob(action, payload = {}) {
         try {
           const r = await fetch(LIVE + '?t=' + Date.now());
           const html = await r.text();
-          /* 基本健全性 + 版本戳 */
           const sane = html.includes('data-daypart') && html.includes('href="/legacy/"');
-          const m = html.match(/\/css\/liubai\.css\?v=([0-9a-f]{8})/);
-          const liveHash = m ? m[1] : '';
-          const hit = wantHash ? (liveHash === wantHash) : sane;
+          const meta = await fetch(LIVE + 'site-release.json?t=' + Date.now());
+          const liveHash = meta.ok ? (await meta.json()).version : '';
+          const hit = !!wantHash && liveHash === wantHash;
           log('  第 ' + i + ' 次：HTTP ' + r.status +
               ' · 线上戳 ' + (liveHash || '(无)') +
               (hit ? ' · 已是这一版' : ' · CDN 还没刷新'));
@@ -528,6 +544,7 @@ function startRollback(tag) {
     await run('git', ['checkout', '-q', '-B', 'main'], { cwd: DEPLOY_DIR, log });
     const p = await run('git', ['push', 'origin', 'main'], { cwd: DEPLOY_DIR, log });
     if (!p.ok) { job.status = 'failed'; log('✗ 推送失败'); return; }
+    await syncSurge(log);
     job.status = 'done';
     log('✓ 已回滚到 ' + tag + '，约 1–2 分钟生效');
   })().catch((e) => { job.status = 'failed'; log('ERR ' + e.message); });
@@ -619,26 +636,52 @@ async function renameVersion(type, from, to) {
   }
   return { ok: false, error: '未知类型' };
 }
-async function patchTheme(key, value) {
-  const lines = (await fsp.readFile(THEME_CFG, 'utf8')).split('\n');
-  let inHero = false, done = false, heroEnd = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (/^hero:\s*$/.test(lines[i])) { inHero = true; continue; }
-    if (inHero && /^\S/.test(lines[i])) { heroEnd = i; break; }
-    if (inHero && new RegExp('^\\s+' + key + ':').test(lines[i])) {
-      const indent = lines[i].match(/^\s*/)[0];
-      const needQuote = /[:#]/.test(value) || value === '';
-      lines[i] = indent + key + ': ' + (needQuote ? JSON.stringify(value) : value);
-      done = true; break;
+// Hexo caches theme.yml at startup. Serialize edits and wait for the file lock to be released.
+let previewQueue = Promise.resolve();
+function exclusive(task) {
+  const result = previewQueue.then(task);
+  previewQueue = result.catch(() => {});
+  return result;
+}
+async function stopPreview() {
+  if (!previewProc) return;
+  const child = previewProc;
+  const stopped = new Promise(resolve => child.once('exit', resolve));
+  if (!child.kill()) throw Error('预览进程没有停止，请重试。');
+  await stopped;
+}
+async function startPreview() {
+  if (!previewProc) {
+    const hexo = path.join(ROOT, 'node_modules', 'hexo', 'bin', 'hexo');
+    const child = spawn(process.execPath, [hexo, 'server', '--port', String(PREVIEW_PORT)],
+                        { cwd: ROOT, env: HOST_ENV(), stdio: 'ignore' });
+    previewProc = child;
+    child.once('exit', () => { if (previewProc === child) previewProc = null; });
+  }
+  return previewReady();
+}
+async function editTheme(write) {
+  const running = !!previewProc;
+  if (running) await stopPreview();
+  try {
+    return await write();
+  } finally {
+    if (running && !await startPreview()) throw Error('已尝试保存，预览未能重启，请重新载入配置并检查预览。');
+  }
+}
+async function saveHome(changes) {
+  const source = await fsp.readFile(THEME_CFG, 'utf8');
+  const {text} = homeSettings(source, changes);
+  if (source === text) return;
+  await editTheme(async () => {
+    const tmp = THEME_CFG + '-' + randomUUID() + '.tmp';
+    try {
+      await fsp.writeFile(tmp, text, 'utf8');
+      await fsp.rename(tmp, THEME_CFG);
+    } finally {
+      await fsp.rm(tmp, {force:true});
     }
-  }
-  if (!done) {
-    if (heroEnd < 0) heroEnd = lines.length;
-    const needQuote = /[:#]/.test(value) || value === '';
-    lines.splice(heroEnd, 0, '  ' + key + ': ' + (needQuote ? JSON.stringify(value) : value));
-  }
-  await fsp.writeFile(THEME_CFG, lines.join('\n'), 'utf8');
-  return { ok: true };
+  });
 }
 
 /* ── 首页卡片的读写 ───────────────────────────────────────────────────────
@@ -699,6 +742,42 @@ async function writeCards(c) {
 }
 
 /* ── 路由 ─────────────────────────────────────────────────────────────── */
+// Compare only these two public hosts. Never accept arbitrary URLs from the UI.
+async function mirrorStatus() {
+  const stamp = '?check=' + Date.now();
+  const read = async base => {
+    const get = async file => {
+      const r = await fetch(base + file + stamp, {redirect:'error', signal:AbortSignal.timeout(12000)});
+      if (file === 'site-release.json' && r.status === 404) return '';
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      return (await r.text()).replaceAll('\r','');
+    };
+    const [meta, ...pages] = await Promise.all(['site-release.json','','yearbook/','n1000/'].map(get));
+    if (!pages.every(p => /<html\b/i.test(p))) throw Error('网页内容不完整');
+    const version = meta && JSON.parse(meta).version;
+    if (meta && !/^[a-f0-9]{24}$/.test(version)) throw Error('版本号无效');
+    return {version, pages};
+  };
+  const cached = () => {
+    const show = file => spawnSync('git',['show','origin/main:'+file], {
+      cwd:DEPLOY_DIR,env:HOST_ENV(),encoding:'utf8',windowsHide:true,timeout:3000
+    });
+    const meta = show('site-release.json');
+    const pages = ['index.html','yearbook/index.html','n1000/index.html'].map(file => {
+      const snapshot = show(file);
+      if (snapshot.status !== 0) throw Error('本地无发布记录');
+      return snapshot.stdout.replaceAll('\r','');
+    });
+    return {local:true,version:meta.status === 0 ? JSON.parse(meta.stdout).version : '',pages};
+  };
+  const [git, copy] = await Promise.all([read(LIVE).catch(cached),read('https://singning901.onrender.com/')]);
+  const match = git.version === copy.version && git.pages.every((page,i) => page === copy.pages[i]);
+  if (git.local) return {match, message:'GitHub 暂不可达，镜像与本机记录的 origin/main '
+    + (match ? '一致' : '不一致') + (git.version ? ' · '+git.version : '（核对了主页、年鉴和样机）')};
+  return {match, message: !match ? '两个站点内容不同，请留意部署进度。'
+    : git.version ? '镜像与主站版本一致 · ' + git.version : '主页、年鉴和样机内容一致，当前线上版尚无全站版本号。'};
+}
+
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
   const p = decodeURIComponent(u.pathname);
@@ -732,18 +811,19 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, await fsp.readFile(f), MIME[path.extname(f).toLowerCase()] || 'application/octet-stream');
     }
 
+    if (req.method === 'GET' && p === '/api/mirror') {
+      try { return json(res,200,await mirrorStatus()); }
+      catch { return json(res,502,{match:false,message:'无法读取主站或镜像，请检查网络和部署状态。'}); }
+    }
     if (req.method === 'GET' && p === '/api/state') {
       const yml = await fsp.readFile(THEME_CFG, 'utf8');
-      const heroBlock = (yml.match(/^hero:[\s\S]*?(?=^\S)/m) || [''])[0];
-      const g = (k) => ((heroBlock.match(new RegExp('^\\s+' + k + ':\\s*(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
+      const { hero } = homeSettings(yml);
       return json(res, 200, {
         root: ROOT,
         posts: await listPosts(),
         images: await listImages(),
         backups: await listBackups(),
-        hero: { image: g('image'), image_night: g('image_night'),
-                tone_day: g('tone_day'), tone_night: g('tone_night'),
-                tagline: g('tagline'), vertical: g('vertical') },
+        hero,
         preview: { running: !!previewProc, port: PREVIEW_PORT },
         deploy: { gitReady: fs.existsSync(path.join(DEPLOY_DIR, '.git')), live: LIVE },
         job: currentJob ? { id: currentJob.id, action: currentJob.action, status: currentJob.status } : null,
@@ -761,16 +841,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/preview') {
       const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
       if (b.action === 'stop') {
-        if (previewProc) { previewProc.kill(); previewProc = null; }
+        await exclusive(stopPreview);
         return json(res, 200, { ok: true, running: false, port: PREVIEW_PORT });
       }
-      if (!previewProc) {
-        const hexo = path.join(ROOT, 'node_modules', 'hexo', 'bin', 'hexo');
-        previewProc = spawn(process.execPath, [hexo, 'server', '--port', String(PREVIEW_PORT)],
-                            { cwd: ROOT, env: HOST_ENV(), stdio: 'ignore' });
-        previewProc.on('exit', () => { previewProc = null; });
-      }
-      const ready = await previewReady();
+      const ready = await exclusive(startPreview);
       return json(res, ready ? 200 : 503, { ok: ready, running: ready, port: PREVIEW_PORT,
         error: ready ? undefined : `预览服务器没有在 ${PREVIEW_PORT} 端口准备就绪。` });
     }
@@ -903,7 +977,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && p === '/api/cards') {
       const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
-      const r = await writeCards({
+      const r = await exclusive(() => editTheme(() => writeCards({
         enable: b.enable !== false,
         title: b.title || '',
         subtitle: b.subtitle || '',
@@ -911,22 +985,18 @@ const server = http.createServer(async (req, res) => {
           name: it.name || '', desc: it.desc || '', url: it.url || '',
           img: it.img || '', tag: it.tag || '',
         })),
-      });
+      })));
       return json(res, r.ok ? 200 : 400, r);
     }
 
     if (req.method === 'POST' && p === '/api/settings') {
       const b = (await readJson(req)) || {};   /* 坏 JSON 当空对象，后面自然走 400 */
-      const results = [];
-      if (b.image !== undefined)    results.push(['image',    await patchTheme('image', String(b.image))]);
-      if (b.image_night !== undefined) results.push(['image_night', await patchTheme('image_night', String(b.image_night))]);
-      if (b.tone_day !== undefined)   results.push(['tone_day',   await patchTheme('tone_day', String(b.tone_day))]);
-      if (b.tone_night !== undefined) results.push(['tone_night', await patchTheme('tone_night', String(b.tone_night))]);
-      if (b.tagline !== undefined)  results.push(['tagline',  await patchTheme('tagline', String(b.tagline))]);
-      if (b.vertical !== undefined) results.push(['vertical', await patchTheme('vertical', String(b.vertical))]);
-      const bad = results.filter(([, r]) => !r.ok);
-      if (bad.length) return json(res, 400, { ok: false, error: bad.map(([k, r]) => k + ': ' + r.error).join('; ') });
-      return json(res, 200, { ok: true, changed: results.map(([k]) => k) });
+      try {
+        await exclusive(() => saveHome(b));
+        return json(res, 200, { ok: true, changed: Object.keys(b) });
+      } catch (error) {
+        return json(res, 400, { ok: false, error: error.message });
+      }
     }
 
     return json(res, 404, { ok: false, error: 'no route ' + p });

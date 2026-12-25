@@ -19,12 +19,18 @@
 
       var enterBtn = document.getElementById('intro-enter');
       var leaving = false;
+      var siblings = Array.from(body.children).filter(function (el) {
+        return el !== intro && !el.inert && !el.matches('script');
+      });
+      siblings.forEach(function (el) { el.inert = true; });
 
       var finish = function () {
         intro.classList.add('is-gone');
         if (intro.parentNode) intro.parentNode.removeChild(intro);
         // 解除挂起，首屏底图与文字这时才开始入场
         document.documentElement.classList.remove('intro-active');
+        siblings.forEach(function (el) { el.inert = false; });
+        document.getElementById('main').focus({ preventScroll: true });
       };
 
       var leave = function () {
@@ -32,12 +38,23 @@
         leaving = true;
         document.removeEventListener('keydown', onKey, true);
         intro.classList.add('is-leaving');
-        body.classList.remove('intro-lock');
         try { sessionStorage.setItem('liubai-intro-seen', '1'); } catch (e) {}
-        window.setTimeout(finish, 1850);
+        // A replay link is one-shot. Keep existing time overrides and anchors.
+        var pageUrl = new URL(location.href);
+        if (pageUrl.searchParams.get('entry') === '1') {
+          pageUrl.searchParams.delete('entry');
+          history.replaceState(history.state, '', pageUrl);
+        }
+        var instant = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          body.dataset.effects === 'false' || body.dataset.transition === 'none';
+        window.setTimeout(function () {
+          body.classList.remove('intro-lock');
+          finish();
+        }, instant ? 0 : 300);
       };
 
       var onKey = function (e) {
+        if (e.key !== 'Escape' && e.target.closest('[data-scene-mode]')) return;
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.key === 'Escape') {
           e.preventDefault();
           leave();
@@ -45,15 +62,15 @@
       };
 
       // 整个遮罩任意处点击也能进入
-      intro.addEventListener('click', leave);
+      intro.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-scene-mode]')) leave();
+      });
       document.addEventListener('keydown', onKey, true);
 
       if (enterBtn) {
         enterBtn.focus({ preventScroll: true });
       }
 
-      // 兜底：万一用户什么都不点，8 秒后不自动进入（保留），
-      // 但要保证滚动锁不会真的把页面卡死 —— 解锁逻辑只在 leave() 里
     }
   }
 
@@ -84,7 +101,10 @@
         clockEl.textContent = pad2(t.getHours()) + ':' + pad2(t.getMinutes());
       };
       tickClock();
-      window.setInterval(tickClock, 15000);
+      var clockTimer = window.setInterval(function () {
+        if (!clockEl.isConnected) clearInterval(clockTimer);
+        else tickClock();
+      }, 15000);
     }
 
     /* 页面一直开着时也要能跨时段：每分钟比对一次，
@@ -313,7 +333,7 @@
        否则会把 URL 的 ?daypart= 或主题配置的 force_daypart 覆盖掉 */
     var hasUserMode = (stored === 'day' || stored === 'night');
     var forcedByPage = document.documentElement.hasAttribute('data-forced');
-    if (hasUserMode) {
+    if (hasUserMode && !/^(day|night|dawn|dusk)$/.test(new URLSearchParams(location.search).get('daypart'))) {
       applyMode(stored, false);
     } else if (!forcedByPage) {
       applyMode('auto', false);
@@ -383,11 +403,11 @@
     var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (reduce || !fine) return;
 
-    var MAX = 6;      /* 最大倾角，度数 */
-    document.querySelectorAll('.card').forEach(function (card) {
+    document.querySelectorAll('.card, .home-projects .proj').forEach(function (card) {
       var raf = 0, tx = 0, ty = 0, mx = 0, my = 0;
 
       function flush() {
+        var MAX = document.body.dataset.motion3d === 'false' ? 0 : Number(document.body.dataset.tilt || '6');
         raf = 0;
         tx += (mx - tx) * 0.18;
         ty += (my - ty) * 0.18;
@@ -547,6 +567,8 @@
       ty += (my - ty) * 0.10;
       body.style.setProperty('--hero-mx', tx.toFixed(2) + 'px');
       body.style.setProperty('--hero-my', ty.toFixed(2) + 'px');
+      body.style.setProperty('--mark-pitch', (-ty * 1.6).toFixed(2) + 'deg');
+      body.style.setProperty('--mark-turn', (tx * 2.1).toFixed(2) + 'deg');
       if (Math.abs(mx - tx) > 0.02 || Math.abs(my - ty) > 0.02) {
         raf = requestAnimationFrame(flush);
       }

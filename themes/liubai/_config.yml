@@ -48,6 +48,36 @@ hero:
   tone_night: dark
   # 压暗程度 0 ~ 1，图片亮的时候调高
   scrim: 0.34
+  # 分层山水，可在面板的「首页设置」中调试
+  projects: split
+  shortcuts: true
+  tilt: 4
+  mark: auto
+  mark_size: 100
+  motion3d: true
+  # 标题旁的白模，开关和动效独立于转子、山水
+  models: true
+  model_archive: true
+  model_lab: true
+  model_links: true
+  model_journal: true
+  model_lines: true
+  model_motion: true
+  model_follow: true
+  model_orbit: 100
+  model_size: 100
+  model_opacity: 100
+  model_speed: 100
+  shore: true
+  rpm: 3
+  speed: 90
+  depth: 65
+  sun_size: 100
+  boat: true
+  birds: true
+  effects: true
+  accent: ink
+  transition: layers
   # 标题下方的一句话
   tagline: 2026重置版
   # 竖排文字（中式元素）。留空则不显示

@@ -29,6 +29,8 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - edgeone.json
+  - render.yaml
   # 旧版网站整站副本，原样复制不渲染（见 source/legacy/）
   - legacy/**
   # NK-1000 数字样机入口：两份单文件 HTML 自带 <head> 和样式，

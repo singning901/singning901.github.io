@@ -39,65 +39,102 @@
       两个带边框的方块很丑，且「向下」没有实际作用。 %>
 </section>
 
-<% const ybStats = yearbook_stats(); %>
-<!-- ── 摄影年鉴入口 ────────────────────────────────────────────────
-     和 N1000 同一种整条入口，放在首屏之后第一个位置，
-     让年鉴在首页一眼能看到。整块是一个 <a>，点哪儿都进 /yearbook/。 -->
-<section class="section project-entry">
+  <nav class="pan-nav" aria-label="首页分区">
+    <% const sections = [
+      ['archive','年鉴','M3 6h5l2-3h4l2 3h5v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+      ['lab','实验室','M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10'],
+      ['links','链接','M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8'],
+      ['journal','文章','M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4']
+    ]; sections.forEach(([id,title,path]) => {
+      if (id === 'links' && !(cards.enable && cards.items?.length)) return;
+    %>
+      <a href="#<%= id %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= path %>"/></svg><%= title %></a>
+    <% }); %>
+    <div class="home-dial" aria-hidden="true"><i></i><time></time></div>
+  </nav>
+
+<div class="home-projects">
+<% const ybStats = yearbook_stats();
+   const prints = ybStats.prints?.length ? ybStats.prints : [{src:'/img/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp',title:'你好，青岛'}]; %>
+<section id="archive" class="section project-entry">
   <header class="section-head">
+    <div class="section-copy">
     <div class="section-label"><b class="sec-num">00</b>ARCHIVE</div>
     <h2 class="section-title">把日子拍下来</h2>
     <p class="section-sub">按快门落下的日子编排，<%= ybStats.photos %> 帧影像，<%= ybStats.chapters %> 段时刻。</p>
+    </div>
+    <%- partial('_partial/miniature', {zone:'archive'}) %>
   </header>
-
-  <a class="proj proj--yearbook" href="<%- url_for('/yearbook/') %>">
-    <div class="proj-media" aria-hidden="true">
-      <img src="<%- url_for('/img/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp') %>" alt="" loading="lazy" />
+  <div class="proj proj--yearbook">
+    <div class="proj-media print-deck">
+      <div class="prints" aria-hidden="true">
+        <% prints.forEach((photo,i) => { %>
+          <figure data-place="<%= i > 1 && i === prints.length - 1 ? -1 : i %>" data-caption="<%= photo.title || '' %>">
+            <img src="<%= url_for(print_url(photo.src)) %>" loading="lazy" decoding="async" fetchpriority="low" alt="">
+          </figure>
+        <% }); %>
+      </div>
+      <div class="media-strip">
+        <span aria-live="polite" class="print-title"><%= prints[0].title %></span>
+        <% if (prints.length>1) { %>
+        <div class="media-actions">
+          <button type="button" aria-label="上一张照片" data-step="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <output class="print-count">01 / <%= String(prints.length).padStart(2,'0') %></output>
+          <button type="button" aria-label="下一张照片" data-step="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <% } %>
+      </div>
     </div>
     <div class="proj-body">
       <span class="proj-label">YEARBOOK &middot; 摄影年鉴</span>
       <h2 class="proj-title">镜头里的 2026</h2>
       <p class="proj-desc">从一月的枝头到十二月的跑道，<%= ybStats.photos %> 帧影像、<%= ybStats.chapters %> 段时刻，还有一本记在旁边的摄影手记。</p>
-      <span class="proj-cta">翻阅年鉴 <i>&#8594;</i></span>
+      <a class="proj-cta" href="<%- url_for('/yearbook/') %>">翻阅年鉴 <i>→</i></a>
     </div>
-  </a>
+  </div>
 </section>
 
-<!-- ── N1000 专用入口 ────────────────────────────────────────────────
-     独立的数字样机入口：一个整条的深色媒体带，跟上面留白的首屏拉开对比，
-     让人一眼看出这是"另一个世界"，而不是又一张链接卡。
-     整块是一个 <a>，点哪儿都进 /n1000/。 -->
-<section class="section project-entry">
-  <%# 区块标题：复用站点统一的 .section-head 结构 ——
-      这样刻度尺(ticksIn)、steps(3) 硬切揭示(secRise)、通栏发丝线(ruleDraw)
-      全都自动生效，不用另写一套动画。 %>
+<section id="lab" class="section project-entry">
   <header class="section-head">
+    <div class="section-copy">
     <div class="section-label"><b class="sec-num">01</b>LAB</div>
     <h2 class="section-title">一些小玩意</h2>
     <p class="section-sub">自己动手做的东西，点进去玩。</p>
+    </div>
+    <%- partial('_partial/miniature', {zone:'lab'}) %>
   </header>
-
-  <a class="proj" href="<%- url_for('/n1000/') %>">
-    <div class="proj-media" aria-hidden="true">
-      <img src="<%- url_for('/n1000/assets/n1000-26.25-600-600-hero.png') %>" alt="" loading="lazy" />
+  <div class="proj proj--machine">
+    <div class="proj-media machine">
+      <img src="<%- url_for('/previews/840/rotor.webp') %>" alt="N1000 汽轮机整机" loading="lazy" fetchpriority="low">
+      <canvas aria-label="旋转的汽轮机转子示意图" role="img" hidden></canvas>
+      <div class="media-strip">
+        <span class="machine-key">N1000</span>
+        <div class="media-actions" hidden>
+          <button type="button" class="machine-split" aria-pressed="false" aria-label="展开转子各级">展开</button>
+          <button type="button" class="machine-view">查看整机</button>
+          <button type="button" aria-label="暂停旋转" class="machine-play"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+        </div>
+      </div>
     </div>
     <div class="proj-body">
       <span class="proj-label">PROJECT &middot; 数字样机</span>
       <h2 class="proj-title">N1000</h2>
       <p class="proj-desc">N1000-26.25/600/600 &mdash; 凝汽式 1000 MW 超超临界，四缸 41 级，双低压缸对置。可拆解、可旋转、可看热力场。</p>
-      <span class="proj-cta">进入样机 <i>&#8594;</i></span>
+      <a class="proj-cta" href="<%- url_for('/n1000/') %>">进入样机 <i>→</i></a>
     </div>
-  </a>
+  </div>
 </section>
-
-
+</div>
 <!-- ── 链接卡片（主题配置里的 cards.items 驱动）─────────── -->
 <% if (cards.enable && cards.items && cards.items.length) { %>
-<section class="section">
+<section id="links" class="section">
   <header class="section-head">
+    <div class="section-copy">
     <div class="section-label"><b class="sec-num">02</b>LINKS</div>
     <h2 class="section-title"><%= cards.title %></h2>
     <% if (cards.subtitle) { %><p class="section-sub"><%= cards.subtitle %></p><% } %>
+    </div>
+    <%- partial('_partial/miniature', {zone:'links'}) %>
   </header>
 
   <div class="cards">
@@ -133,10 +170,13 @@
 <% } %>
 
 <!-- ── 文章列表 ───────────────────────────────────────── -->
-<section class="section">
+<section id="journal" class="section">
   <header class="section-head">
+    <div class="section-copy">
     <div class="section-label"><b class="sec-num">03</b>JOURNAL</div>
     <h2 class="section-title">最近文章</h2>
+    </div>
+    <%- partial('_partial/miniature', {zone:'journal'}) %>
   </header>
 
   <% if (!page.posts || page.posts.length === 0) { %>
@@ -146,7 +186,7 @@
     <% page.posts.each(function (post, i) { %>
       <li class="post-item reveal" style="--i:<%= i %>">
         <a class="post-link" href="<%- url_for(post.path) %>">
-          <time class="post-date" datetime="<%- date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+          <time class="post-date" datetime="<%- date_xml(post.date) %>"><b><%= date(post.date, 'MM.DD') %></b><span><%= date(post.date, 'YYYY') %></span></time>
           <span class="post-main">
             <span class="post-title"><%= post.title %></span>
             <span class="post-excerpt"><%= strip_html(post.excerpt || post.content).trim().replace(/\s+/g, ' ').substring(0, 88) %></span>
@@ -159,3 +199,7 @@
   <%- partial('_partial/paginator') %>
   <% } %>
 </section>
+
+<div class="shore sleeping" aria-hidden="true">
+  <%- partial('_partial/landscape', { vista:'shore' }) %>
+</div>
