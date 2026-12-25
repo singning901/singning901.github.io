@@ -33,7 +33,7 @@
       setInterval(syncDaypart, 60_000);
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/yearbook.css?v=090430bf">
+  <link rel="stylesheet" href="assets/css/yearbook.css?v=8ca151c4">
   <link rel="stylesheet" href="assets/css/yearbook-metadata.css?v=19be4f33">
   <link rel="stylesheet" href="assets/css/yearbook-lab.css?v=f527d535">
   <script src="assets/js/yearbook-data.js?v=4bf465ce" defer></script>
@@ -43,6 +43,29 @@
   <script src="assets/js/yearbook-reel.js?v=e2fa9096" defer></script>
 </head>
 <body class="yb" id="top">
+  <div id="yb-loading" role="status" aria-live="polite" hidden>年鉴加载中…</div>
+  <script>
+    (() => {
+      const note = document.getElementById('yb-loading');
+      const show = setTimeout(() => { note.hidden = false; }, 180);
+      const limit = setTimeout(finish, 15000);
+      function finish() {
+        clearTimeout(show);
+        clearTimeout(limit);
+        note.remove();
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        const chapter = document.getElementById(location.hash.slice(1));
+        const image = location.hash
+          ? chapter?.querySelector('.yb-photo__open img')
+          : document.querySelector('#cover-media picture img');
+        if (!image || image.complete) return finish();
+        image.addEventListener('load', finish, { once: true });
+        image.addEventListener('error', finish, { once: true });
+      }, { once: true });
+      window.addEventListener('pagehide', finish, { once: true });
+    })();
+  </script>
   <div class="yb-ambient" aria-hidden="true"></div>
   <a class="skip-link" href="#timeline">跳到影像时间轴</a>
   <header class="yb-head">

@@ -66,6 +66,19 @@ html[data-yb-tone="light"] .yb {
 .yb-cover :focus-visible, .yb-plate :focus-visible, .yb-lightbox :focus-visible,
 .has-js .yb-head:not(.is-scrolled) :focus-visible { outline-color: var(--yb-cover-gold); }
 .yb [hidden] { display: none !important; }
+#yb-loading {
+  position: fixed; z-index: 15; left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 10px; pointer-events: none;
+  padding: 10px 17px; white-space: nowrap; letter-spacing: .1em;
+  background: #101820f2; color: #fffaf0; border: 1px solid #e6bb8059;
+  box-shadow: 0 5px 20px #0002; font: 500 13px/1.5 var(--font-sans);
+}
+#yb-loading::before {
+  content: ""; width: 10px; height: 10px; border: 2px solid #e6bb80;
+  border-radius: 50%; box-shadow: 0 0 0 2px #101820, 0 0 0 3px #e6bb8066;
+  margin-right: 3px;
+}
 .yb-wrap { width: min(calc(100% - 2 * var(--yb-gutter)), var(--yb-width)); margin-inline: auto; }
 .yb-meta, .yb-kicker { font: 500 .7rem/1.5 var(--font-mono); letter-spacing: .15em; }
 .yb-meta { color: var(--ink-3); }
