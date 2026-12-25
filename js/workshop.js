@@ -15,13 +15,39 @@
     const photos = [...stack.querySelectorAll('figure')];
     const count = stack.querySelector('.print-count');
     let index = 0;
+    let inView = false;
+    function sharpen() {
+      if (!inView || document.documentElement.classList.contains('intro-active') ||
+          navigator.connection?.saveData) return;
+      const photo = photos[index]?.querySelector('img[data-detail]');
+      if (!photo || photo.clientWidth * devicePixelRatio <= 400) return;
+      const detail = new Image();
+      detail.fetchPriority = 'low';
+      detail.onload = () => { photo.src = detail.src; };
+      detail.src = photo.dataset.detail;
+      delete photo.dataset.detail;
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sharpen();
+      }).observe(stack);
+      new MutationObserver(sharpen).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      window.addEventListener('resize',sharpen,{passive:true});
+    }
     function advance(step) {
       index = (index + step + photos.length) % photos.length;
       photos.forEach((photo, i) => {
         const place = (i - index + photos.length) % photos.length;
         photo.dataset.place = place > 1 && place === photos.length - 1 ? -1 : place;
+        const image = photo.querySelector('img[data-print]');
+        if (image && (place <= 1 || place === photos.length - 1)) {
+          image.src = image.dataset.print;
+          delete image.dataset.print;
+        }
       });
       stack.querySelector('.print-title').textContent = photos[index].dataset.caption;
+      sharpen();
       count.textContent = pad(index + 1) + ' / ' + pad(photos.length);
     }
     for (const button of stack.querySelectorAll('[data-step]')) {

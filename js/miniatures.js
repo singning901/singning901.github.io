@@ -111,7 +111,7 @@
   }
 
   async function mesh(url) {
-    const res = await fetch(url);
+    const res = await fetch(url,{priority:'low'});
     if (!res.ok) throw Error('HTTP ' + res.status);
     return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   }
@@ -123,7 +123,8 @@
     let frame = 0, last = 0, seconds = 0, speed = 1;
     let follow = false, targetX = 0, targetY = 0, x = 0, y = 0, weight = 0;
     const phase = {lab:2.45, journal:3.1}[node.dataset.zone] || 0;
-    const active = () => visible && !node.hidden && !document.hidden && moving();
+    const active = () => visible && !node.hidden && !document.hidden && moving() &&
+      !document.documentElement.classList.contains('intro-active');
     function tick(now) {
       frame = 0;
       if (!draw || !active()) return;
@@ -190,6 +191,7 @@
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(node);
     new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-motion3d','data-model-motion','style']});
     new MutationObserver(sync).observe(node,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     reduced.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
   }

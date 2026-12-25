@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/liubai.css?v=a9f35fb4" />
 <link rel="stylesheet" href="/css/monogram.css?v=be9308b4" />
 
-<link rel="stylesheet" href="/css/tide.css?v=e41f1f68" />
+<link rel="stylesheet" href="/css/tide.css?v=b48a073d" />
 <link rel="stylesheet" href="/css/workshop.css?v=7b944a11" />
 <link rel="stylesheet" href="/css/miniatures.css?v=9d2dcb03" />
 
@@ -53,6 +53,9 @@
   poster.as = 'image';
   poster.fetchPriority = 'high';
   poster.href = part === 'night' ? "/img/chenqianyulizhiyan.webp" : "/img/fulilian.webp";
+  if (matchMedia('(max-width:760px) and (max-height:1000px)').matches) {
+    poster.href = part === 'night' ? "/previews/home-e0bc8dc25c61d517-1200-84.webp" : "/previews/home-1792d47890da30d0-1200-84.webp";
+  }
   document.head.appendChild(poster);
   var modeWatch = new MutationObserver(function () {
     if (d.dataset.firstHero === (d.dataset.daypart === 'night' ? 'night' : 'day')) return;
@@ -909,8 +912,8 @@
   
     
     <div class="hero-media" style="--scrim:0.34" aria-hidden="true">
-      <span class="hero-img hero-img-day" style="background-image:url('/img/fulilian.webp')"></span>
-      <span class="hero-img hero-img-night" style="background-image:url('/img/chenqianyulizhiyan.webp')"></span>
+      <span class="hero-img hero-img-day" style="--full:url('/img/fulilian.webp');--compact:url('/previews/home-1792d47890da30d0-1200-84.webp')"></span>
+      <span class="hero-img hero-img-night" style="--full:url('/img/chenqianyulizhiyan.webp');--compact:url('/previews/home-e0bc8dc25c61d517-1200-84.webp')"></span>
     </div>
   
 
@@ -982,7 +985,7 @@
     <circle cx="365" cy="117" r="3" fill="#ffca27"/>
   </svg>
   <img class="mini-body" alt="" loading="lazy" decoding="async" draggable="false"
-    src="/img/miniatures/camera.webp">
+    fetchpriority="low" src="/previews/home-3541d243f0b3b019-580-79.webp">
   
   <canvas class="mini-gl"></canvas>
   <span class="mini-leader"><i></i></span>
@@ -994,23 +997,28 @@
       <div class="prints" aria-hidden="true">
         
           <figure data-place="0" data-caption="你好，青岛">
-            <img src="/previews/840/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <img src="/previews/400/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp" loading="lazy" decoding="async" fetchpriority="low" alt=""
+              data-detail="/previews/840/yearbook-0080026c-9e5c-4f2d-8069-0e95839afc4a.webp">
           </figure>
         
           <figure data-place="1" data-caption="滑行线">
-            <img src="/previews/840/yearbook-96c807db-79cd-41c9-a82c-46732a90e8f3.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <img src="/previews/400/yearbook-96c807db-79cd-41c9-a82c-46732a90e8f3.webp" loading="lazy" decoding="async" fetchpriority="low" alt=""
+              data-detail="/previews/840/yearbook-96c807db-79cd-41c9-a82c-46732a90e8f3.webp">
           </figure>
         
           <figure data-place="2" data-caption="路口的晚霞">
-            <img src="/previews/840/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <img data-print="/previews/400/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp" loading="lazy" decoding="async" fetchpriority="low" alt=""
+              data-detail="/previews/840/yearbook-429d3594-e7eb-42a5-9438-1761c7a8f4ff.webp">
           </figure>
         
           <figure data-place="3" data-caption="红果间的珠颈斑鸠">
-            <img src="/previews/840/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <img data-print="/previews/400/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp" loading="lazy" decoding="async" fetchpriority="low" alt=""
+              data-detail="/previews/840/yearbook-a3966d29-bd71-4efa-9552-0eac10ff7c0c.webp">
           </figure>
         
           <figure data-place="-1" data-caption="檐角">
-            <img src="/previews/840/yearbook-6f91c87b-5e50-4aa4-ba99-d132748c9964.webp" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <img src="/previews/400/yearbook-6f91c87b-5e50-4aa4-ba99-d132748c9964.webp" loading="lazy" decoding="async" fetchpriority="low" alt=""
+              data-detail="/previews/840/yearbook-6f91c87b-5e50-4aa4-ba99-d132748c9964.webp">
           </figure>
         
       </div>
@@ -1052,7 +1060,7 @@
     <circle cx="365" cy="117" r="3" fill="#ffca27"/>
   </svg>
   <img class="mini-body" alt="" loading="lazy" decoding="async" draggable="false"
-    src="/img/miniatures/plant.webp">
+    fetchpriority="low" src="/previews/home-8a474f9d85cd08ae-580-79.webp">
   
   <canvas class="mini-gl"></canvas>
   <span class="mini-leader"><i></i></span>
@@ -1101,9 +1109,9 @@
     <circle cx="365" cy="117" r="3" fill="#ffca27"/>
   </svg>
   <img class="mini-body" alt="" loading="lazy" decoding="async" draggable="false"
-    src="/img/miniatures/city.webp">
+    fetchpriority="low" src="/previews/home-62a0097b3d2dafa1-1120-79.webp">
   
-    <img class="mini-train" src="/img/miniatures/train.webp" alt="" loading="lazy" decoding="async" draggable="false">
+    <img class="mini-train" src="/previews/home-cdc78dd727dbacc8-360-79.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" draggable="false">
   
   <canvas class="mini-gl"></canvas>
   <span class="mini-leader"><i></i></span>
@@ -1117,7 +1125,9 @@
       <a class="card" style="--i:0" href="https://live.bilibili.com/233" target="_blank" rel="noopener">
         <div class="card-media">
           
-            <img src="/img/chun5.webp" alt="" loading="lazy" />
+            
+            <img src="/previews/home-58f8821a609647df-480-74.webp" alt="" loading="lazy" decoding="async" fetchpriority="low"
+              srcset="/previews/home-58f8821a609647df-480-74.webp 480w, /previews/home-58f8821a609647df-840-78.webp 840w" sizes="auto, (max-width:760px) 90vw, 30vw" />
           
         </div>
         <div class="card-body">
@@ -1132,7 +1142,9 @@
       <a class="card" style="--i:1" href="https://space.bilibili.com/293793694" target="_blank" rel="noopener">
         <div class="card-media">
           
-            <img src="/img/bilibili.jpg" alt="" loading="lazy" />
+            
+            <img src="/previews/home-1764578f075b9e30-480-74.webp" alt="" loading="lazy" decoding="async" fetchpriority="low"
+              srcset="/previews/home-1764578f075b9e30-480-74.webp 480w, /previews/home-1764578f075b9e30-840-78.webp 840w" sizes="auto, (max-width:760px) 90vw, 30vw" />
           
         </div>
         <div class="card-body">
@@ -1147,7 +1159,9 @@
       <a class="card" style="--i:2" href="http://www.sxkszx.cn/index.html" target="_blank" rel="noopener">
         <div class="card-media">
           
-            <img src="/img/gaokao.webp" alt="" loading="lazy" />
+            
+            <img src="/previews/home-854f8c7dc781541f-480-74.webp" alt="" loading="lazy" decoding="async" fetchpriority="low"
+              srcset="/previews/home-854f8c7dc781541f-480-74.webp 480w, /previews/home-854f8c7dc781541f-840-78.webp 840w" sizes="auto, (max-width:760px) 90vw, 30vw" />
           
         </div>
         <div class="card-body">
@@ -1180,7 +1194,7 @@
     <circle cx="365" cy="117" r="3" fill="#ffca27"/>
   </svg>
   <img class="mini-body" alt="" loading="lazy" decoding="async" draggable="false"
-    src="/img/miniatures/writer.webp">
+    fetchpriority="low" src="/previews/home-349485998b929ad8-580-79.webp">
   
   <canvas class="mini-gl"></canvas>
   <span class="mini-leader"><i></i></span>
@@ -1990,8 +2004,8 @@
   <script src="/js/liubai.js?v=dfbb4cc9" defer></script>
   
     <script src="/js/tide.js?v=120c5d0c" defer></script>
-    <script src="/js/workshop.js?v=dff6cefc" defer></script>
-    <script src="/js/miniatures.js?v=7a88ea49" defer></script>
+    <script src="/js/workshop.js?v=0153b36f" defer></script>
+    <script src="/js/miniatures.js?v=6134ab52" defer></script>
   
 </body>
 </html>

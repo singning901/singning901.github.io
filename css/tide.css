@@ -213,3 +213,7 @@ body[data-accent=amber] { --m0:#e2bf93; --m1:#cf9768; --m2:#b87954; --m3:#965e48
 .sleeping .vista * { animation-play-state:paused; }
 [data-first-hero=night] .hero-img-day,
 [data-first-hero=day] .hero-img-night { background-image:none !important; }
+.hero-img { background-image:var(--full); }
+@media(max-width:760px) and (max-height:1000px) {
+  .hero-img { background-image:var(--compact); }
+}
